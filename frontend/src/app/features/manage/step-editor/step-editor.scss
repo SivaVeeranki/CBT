@@ -1,0 +1,37 @@
+@use 'functions' as *;
+
+// Bootstrap form controls, cards and badges; only the attachment drop
+// highlight and the row's icon / file-name widths are set here.
+.cbt-attach {
+  transition: background-color 0.15s var(--cbt-ease), outline-color 0.15s var(--cbt-ease);
+  outline: 2px dashed transparent;
+  outline-offset: rem(6);
+
+  &.is-dragging {
+    background: var(--cbt-active);
+    outline-color: var(--cbt-mid);
+  }
+}
+
+.cbt-attach-icon {
+  display: grid;
+  place-items: center;
+  width: rem(34);
+  height: rem(34);
+}
+
+.cbt-attach-file {
+  max-width: 28%;
+  text-align: right;
+}
+
+@include down(sm) {
+  .cbt-attach-row .card-body {
+    flex-wrap: wrap;
+  }
+
+  .cbt-attach-file {
+    max-width: none;
+    text-align: left;
+  }
+}

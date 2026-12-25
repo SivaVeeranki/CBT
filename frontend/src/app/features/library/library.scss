@@ -1,0 +1,20 @@
+@use 'functions' as *;
+
+// Layout is Bootstrap (grid, form controls, button group). The card area
+// scrolls on its own on desktop; its padding leaves room for the cards'
+// hover lift and shadow.
+.cbt-library {
+  padding-bottom: 0;
+}
+
+.cbt-library-scroll {
+  overflow: auto;
+  margin: rem(-4) rem(-28) 0;
+  padding: rem(4) rem(28) rem(28);
+
+  @include down(lg) {
+    overflow: visible;
+    margin: 0;
+    padding: 0 0 rem(24);
+  }
+}

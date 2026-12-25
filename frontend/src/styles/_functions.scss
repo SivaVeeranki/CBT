@@ -1,0 +1,55 @@
+// Design-system helpers shared by global and component styles.
+//
+// Sizes are written in rem so the whole interface scales with the root font
+// size, which grows on large displays (see _base.scss). The prototype was
+// designed on a 14px base, so rem(14) === 1rem.
+@use 'sass:math';
+
+$base-font-px: 14;
+
+@function rem($px) {
+  @return math.div($px, $base-font-px) * 1rem;
+}
+
+// Breakpoints used by component styles. They mirror $grid-breakpoints in
+// _bootstrap.scss so utility classes and component styles agree.
+$breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+  xxxl: 1920px,
+  qhd: 2560px,
+  uhd: 3840px,
+  fuhd: 7680px,
+);
+
+/// Styles for viewports at least as wide as the named breakpoint.
+@mixin up($name) {
+  @media (min-width: map-get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+/// Styles for viewports narrower than the named breakpoint.
+@mixin down($name) {
+  @media (max-width: (map-get($breakpoints, $name) - 0.02px)) {
+    @content;
+  }
+}
+
+/// Single-line text with an ellipsis.
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/// Multi-line clamp with an ellipsis.
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

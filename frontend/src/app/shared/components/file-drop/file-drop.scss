@@ -1,0 +1,28 @@
+@use 'functions' as *;
+
+// Bootstrap has no dashed border or drop-zone component; the rest of the
+// layout uses Bootstrap utilities in the template.
+.cbt-drop {
+  justify-items: center;
+  border: 1.5px dashed #b9cbe2;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+
+  &:hover:not(.opacity-50),
+  &.is-dragging {
+    border-color: var(--cbt-mid);
+    background-color: var(--bs-primary-bg-subtle) !important;
+  }
+}
+
+.cbt-drop-icon {
+  display: grid;
+  place-items: center;
+  width: rem(36);
+  height: rem(36);
+}
+
+.cbt-drop-progress {
+  max-width: rem(260);
+}

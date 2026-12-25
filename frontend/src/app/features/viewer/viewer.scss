@@ -1,0 +1,195 @@
+@use 'functions' as *;
+
+// Layout and components are Bootstrap; this file adds the full-height
+// split, the blue mode band with its pointer and the stage overlays.
+.cbt-viewer {
+  padding-bottom: rem(18);
+
+  &.is-immersive {
+    padding: rem(12);
+  }
+}
+
+
+// Columns fill the page height on desktop and stack on tablets / phones.
+.cbt-viewer-grid > [class*='col-'] {
+  max-height: 100%;
+
+  @include down(lg) {
+    max-height: none;
+  }
+}
+
+.cbt-viewer-left {
+  @include down(lg) {
+    cbt-parts-list {
+      max-height: rem(320);
+    }
+  }
+}
+
+.cbt-viewer-right {
+  display: grid;
+  grid-template-rows: minmax(rem(300), 58%) minmax(0, 1fr);
+  gap: var(--bs-gutter-y);
+  min-height: 0;
+
+  &.is-info-hidden {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  @include down(lg) {
+    grid-template-rows: rem(440) auto;
+
+    cbt-step-info-panel {
+      min-height: rem(260);
+    }
+  }
+}
+
+// ------------------------------------------------------------ mode band
+// Bootstrap nav-pills on a blue band that forms the bottom edge of the title
+// card. The chosen mode is a raised white tile, and an arrow in the band's
+// colour points from beneath it down to the parts list, as in the prototype.
+.cbt-mode-band {
+  --cbt-band-pad: #{rem(8)};
+  --cbt-band-arrow: #{rem(11)};
+  --bs-nav-link-color: rgba(255, 255, 255, 0.92);
+  --bs-nav-link-hover-color: #fff;
+  --bs-nav-pills-border-radius: var(--bs-border-radius-lg);
+  gap: rem(6);
+  // Cover the card's border so the band reaches its outer edges.
+  margin: 0 -1px -1px;
+  padding: var(--cbt-band-pad);
+  border-radius: 0 0 var(--bs-card-border-radius) var(--bs-card-border-radius);
+  background: linear-gradient(100deg, var(--cbt-navy) 0%, var(--cbt-blue) 55%, var(--cbt-mid) 100%);
+  box-shadow: 0 10px 22px -16px rgba(11, 42, 91, 0.9);
+
+  // Always one row: long labels wrap inside their tile instead.
+  flex-wrap: nowrap;
+
+  .nav-link {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: rem(5);
+    min-width: 0;
+    min-height: rem(66);
+    padding: rem(6) rem(3);
+    font-size: rem(12.5);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    // Large text in a narrow column: hyphenate long words rather than overflow.
+    overflow-wrap: break-word;
+    hyphens: auto;
+
+    &:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    &.active {
+      box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.55);
+
+      // Arrow under the band, below the chosen tile. Its colour follows the
+      // band's gradient at that position (set per tab below).
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: calc(100% + var(--cbt-band-pad));
+        border-left: calc(var(--cbt-band-arrow) * 1.25) solid transparent;
+        border-right: calc(var(--cbt-band-arrow) * 1.25) solid transparent;
+        border-top: var(--cbt-band-arrow) solid var(--cbt-tab-colour, var(--cbt-blue));
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+    }
+
+    // Band colour at the centre of each of the three tabs.
+    &:nth-child(1) {
+      --cbt-tab-colour: color-mix(in srgb, var(--cbt-navy) 68%, var(--cbt-blue));
+    }
+    &:nth-child(2) {
+      --cbt-tab-colour: color-mix(in srgb, var(--cbt-navy) 8%, var(--cbt-blue));
+    }
+    &:nth-child(3) {
+      --cbt-tab-colour: color-mix(in srgb, var(--cbt-blue) 38%, var(--cbt-mid));
+    }
+  }
+}
+
+.cbt-mode-done {
+  position: absolute;
+  top: rem(4);
+  right: rem(4);
+  display: grid;
+  place-items: center;
+  width: rem(14);
+  height: rem(14);
+  border-radius: 50%;
+  color: #fff;
+}
+
+// ------------------------------------------------------------ stage
+.cbt-stage-card {
+  min-height: 0;
+}
+
+.cbt-stage-chip {
+  letter-spacing: 0.1em;
+  font-size: rem(11);
+}
+
+.font-monospace-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cbt-dock {
+  position: absolute;
+  left: 50%;
+  bottom: rem(14);
+  z-index: 3;
+  align-items: center;
+  transform: translateX(-50%);
+
+  .btn {
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-color: var(--bs-primary);
+    --bs-btn-disabled-color: var(--cbt-line-strong);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    border-radius: var(--bs-border-radius) !important;
+  }
+}
+
+.cbt-stage-actions {
+  position: absolute;
+  right: rem(14);
+  bottom: rem(14);
+  z-index: 3;
+
+  .btn {
+    height: rem(38);
+  }
+
+  @include down(md) {
+    bottom: rem(66);
+  }
+}
+
+.cbt-engine-btn {
+  animation: cbt-pop 0.3s var(--cbt-ease);
+}
+
+.cbt-engine-note {
+  position: absolute;
+  right: rem(14);
+  top: rem(12);
+  z-index: 3;
+  animation: cbt-pop 0.3s var(--cbt-ease);
+}

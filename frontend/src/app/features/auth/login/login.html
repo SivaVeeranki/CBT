@@ -1,0 +1,53 @@
+<form class="cbt-auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h1 class="h2 mb-4">{{ 'Sign In' | t }}</h1>
+
+  @if (expired()) {
+    <div class="alert alert-primary small fw-semibold" role="status">{{ 'Your session has expired. Please sign in again.' | t }}</div>
+  }
+  @if (passwordChanged()) {
+    <div class="alert alert-success small fw-semibold" role="status">{{ 'Your password has been changed. Sign in with your new password.' | t }}</div>
+  }
+  @if (error(); as message) {
+    <div class="alert alert-danger small fw-semibold" role="alert">{{ message | t }}</div>
+  }
+
+  <div class="mb-3">
+    <label class="form-label" for="login-id">{{ 'User ID' | t }}</label>
+    <input
+      id="login-id"
+      class="form-control form-control-lg"
+      [class.is-invalid]="form.controls.loginId.invalid && form.controls.loginId.touched"
+      formControlName="loginId"
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      autofocus
+    />
+    <div class="invalid-feedback">{{ 'Required' | t }}</div>
+  </div>
+  <div class="mb-4">
+    <div class="d-flex align-items-baseline justify-content-between gap-2">
+      <label class="form-label" for="login-password">{{ 'Password' | t }}</label>
+      <!-- The typed user ID is carried over so it need not be entered twice. -->
+      <a class="small fw-semibold text-decoration-none cbt-forgot-link" routerLink="/forgot-password" [state]="{ loginId: form.controls.loginId.value }">
+        {{ 'Forgot password?' | t }}
+      </a>
+    </div>
+    <input
+      id="login-password"
+      class="form-control form-control-lg"
+      [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched"
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+    />
+    <div class="invalid-feedback">{{ 'Required' | t }}</div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-lg w-100 cbt-auth-submit" [disabled]="submitting()">
+    @if (submitting()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    }
+    {{ (submitting() ? 'Signing In…' : 'Sign In') | t }}
+  </button>
+</form>

@@ -1,0 +1,112 @@
+@use 'functions' as *;
+
+// Bootstrap card; the extras are the photo ratio and zoom, the hover lift,
+// the gradient on the primary button and the list-layout photo width.
+:host {
+  display: block;
+  height: 100%;
+  animation: cbt-up 0.5s var(--cbt-ease) backwards;
+}
+
+.cbt-card {
+  transition:
+    transform 0.35s var(--cbt-ease),
+    box-shadow 0.35s var(--cbt-ease);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 2px 4px rgba(11, 42, 91, 0.06), 0 22px 40px -18px rgba(11, 42, 91, 0.45) !important;
+
+    ::ng-deep .cbt-card-photo {
+      transform: scale(1.06);
+    }
+  }
+}
+
+.cbt-card-media {
+  flex: none;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+  background: linear-gradient(160deg, #f1f6fc, #dfe9f6);
+
+  ::ng-deep .cbt-card-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--cbt-ease);
+  }
+}
+
+.cbt-card-text {
+  min-height: 3em;
+  @include line-clamp(2);
+}
+
+.cbt-card-actions .btn {
+  height: rem(40);
+}
+
+.cbt-card-edit {
+  white-space: nowrap;
+}
+
+// Primary action with the prototype's navy → blue gradient.
+.cbt-card-primary {
+  --bs-btn-border-width: 0;
+  background-image: linear-gradient(90deg, var(--cbt-navy) 0%, var(--cbt-blue) 60%, var(--cbt-mid) 100%);
+  box-shadow: 0 8px 18px -12px rgba(11, 42, 91, 0.8);
+
+  .cbt-card-arrow {
+    transition: transform 0.25s var(--cbt-ease);
+  }
+
+  &:hover:not(:disabled) .cbt-card-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.btn-outline-primary {
+  --bs-btn-border-color: var(--cbt-line-strong);
+  --bs-btn-hover-bg: var(--bs-primary-bg-subtle);
+  --bs-btn-hover-color: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--cbt-mid);
+}
+
+// ------------------------------------------------------------ list layout
+// A compact row: about rem(76) high, so at least eight fit on a desktop screen.
+.cbt-card-row:hover {
+  transform: translateY(-2px);
+}
+
+.cbt-card-thumb {
+  width: rem(104);
+  height: rem(60);
+  background: linear-gradient(160deg, #f1f6fc, #dfe9f6);
+
+  ::ng-deep cbt-secure-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  ::ng-deep .cbt-card-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--cbt-ease);
+  }
+}
+
+.cbt-card-row:hover ::ng-deep .cbt-card-photo {
+  transform: scale(1.06);
+}
+
+.cbt-card-row .cbt-card-actions .btn {
+  height: rem(32);
+  min-width: rem(120);
+  justify-content: center;
+}
+
+.cbt-card-row .cbt-card-edit {
+  height: rem(32);
+}

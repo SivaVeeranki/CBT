@@ -1,0 +1,70 @@
+@use 'functions' as *;
+
+:host {
+  display: block;
+  position: relative;
+  min-height: 0;
+  height: 100%;
+}
+
+.cbt-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cbt-stage-bg);
+
+  // Dotted grid fading towards the edges, as in the prototype.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(30, 82, 166, 0.13) 1px, transparent 1.2px);
+    background-size: rem(22) rem(22);
+    mask: radial-gradient(75% 70% at 50% 50%, #000 25%, transparent 100%);
+  }
+}
+
+.cbt-stage-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.cbt-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: rem(8);
+  color: var(--bs-secondary-color);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.cbt-stage-notes {
+  position: absolute;
+  left: rem(14);
+  right: rem(14); // Wrap within the stage instead of widening the page.
+  top: rem(12);
+  z-index: 2;
+  pointer-events: none;
+
+  .badge {
+    pointer-events: auto;
+  }
+}
+
+.cbt-stage-hint {
+  font-size: rem(11);
+
+  @media (hover: none) {
+    display: none;
+  }
+}

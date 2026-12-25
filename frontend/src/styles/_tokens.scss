@@ -1,0 +1,31 @@
+// Design tokens for the few custom styles Bootstrap has no class for (3D
+// stage, navigation rail, mode band, hotspot labels). Bootstrap itself is
+// themed with the same palette through Sass variables in _vendor-bootstrap.scss.
+//
+// IHI palette: navy #0b2a5b · blue #1e52a6 · mid #3078cd · sky #53b0ed
+//              teal #37aeb4 · mint #76c3af · lime #c5ef69
+
+:root {
+  --cbt-navy: #0b2a5b;
+  --cbt-blue: #1e52a6;
+  --cbt-mid: #3078cd;
+  --cbt-sky: #53b0ed;
+  --cbt-teal: #37aeb4;
+  --cbt-mint: #76c3af;
+  --cbt-lime: #c5ef69;
+
+  --cbt-surface: #ffffff;
+  --cbt-text: #0f2442;
+  --cbt-muted: #5f7391;
+  --cbt-line: #e2e9f2;
+  --cbt-line-strong: #c8d6e8;
+  --cbt-chip: #f2f6fb;
+  --cbt-active: #e8f0fc;
+
+  // 3D stage background
+  --cbt-stage-bg: radial-gradient(80% 75% at 50% 50%, #ffffff 0%, #f2f6fb 60%, #e7eef8 100%);
+
+  // Shape and motion
+  --cbt-rail-width: 4.75rem;
+  --cbt-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}

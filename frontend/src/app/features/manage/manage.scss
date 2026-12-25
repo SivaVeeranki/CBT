@@ -1,0 +1,38 @@
+@use 'functions' as *;
+
+// Layout is Bootstrap; only the description clamp and widths are set here.
+
+.cbt-manage-desc {
+  max-width: rem(760);
+  @include line-clamp(2);
+}
+
+.cbt-manage-actions {
+  @include up(xl) {
+    flex: none;
+    justify-content: flex-end;
+  }
+}
+
+.cbt-filter {
+  width: rem(240);
+
+  @include down(md) {
+    width: rem(170);
+  }
+}
+
+// "Edit Content": outlined, with the prototype's light border.
+.cbt-edit-content {
+  --bs-btn-border-color: var(--cbt-line-strong);
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--bs-primary-bg-subtle);
+  --bs-btn-hover-border-color: var(--cbt-mid);
+  white-space: nowrap;
+}
+
+.cbt-action-col {
+  width: 1%;
+  padding-right: rem(28) !important;
+}

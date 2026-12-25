@@ -1,0 +1,51 @@
+<section class="card shadow-sm h-100 overflow-hidden">
+  <header class="card-header d-flex align-items-center gap-2 py-2">
+    <h3 class="h6 mb-0 fw-bold">{{ 'Parts' | t }}</h3>
+    <span class="badge bg-primary-subtle text-primary-emphasis">{{ steps().length }}</span>
+
+    @if (searchOpen()) {
+      <div class="input-group input-group-sm ms-auto cbt-parts-search">
+        <input
+          #searchInput
+          type="search"
+          class="form-control"
+          autocomplete="off"
+          [placeholder]="'Search Parts' | t"
+          [attr.aria-label]="'Search Parts' | t"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+          (keydown.escape)="toggleSearch(); $event.stopPropagation()"
+        />
+        <button type="button" class="btn btn-outline-secondary" [attr.aria-label]="'Close' | t" aria-expanded="true" (click)="toggleSearch()">
+          <cbt-icon name="close" [size]="15" />
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="btn btn-sm btn-outline-secondary btn-icon ms-auto text-primary" [attr.aria-label]="'Search Parts' | t" aria-expanded="false" (click)="toggleSearch()">
+        <cbt-icon name="search" [size]="16" />
+      </button>
+    }
+  </header>
+
+  <div #list class="list-group list-group-flush overflow-auto flex-grow-1 p-2 gap-1" role="listbox" [attr.aria-label]="'Parts' | t">
+    @for (item of visible(); track item.step.id) {
+      <button
+        type="button"
+        role="option"
+        class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 rounded-2"
+        [class.active]="item.index === selectedIndex()"
+        [attr.aria-selected]="item.index === selectedIndex()"
+        [attr.data-index]="item.index"
+        (click)="selected.emit(item.index)"
+      >
+        <span class="cbt-num">{{ pad2(item.index + 1) }}</span>
+        <span class="d-grid min-w-0">
+          <b class="fw-semibold text-truncate" [title]="item.step.partName">{{ item.step.partName }}</b>
+          <small class="cbt-part-sub">{{ (mode() === 'PartIdentification' ? 'Part Identification' : 'Training Step') | t }}</small>
+        </span>
+      </button>
+    } @empty {
+      <p class="text-center text-body-secondary small py-4 mb-0">{{ (query() ? 'No Parts Found' : 'No Training Found') | t }}</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<main class="cbt-page">
+  <cbt-app-title />
+
+  <header class="d-flex flex-wrap align-items-start justify-content-between gap-3 flex-none">
+    <div>
+      <h1 class="h3 mb-1">{{ 'Master Data' | t }}</h1>
+      <p class="small text-body-secondary mb-0">{{ 'Engine Models' | t }} · {{ 'Part Families' | t }} · {{ 'Parts' | t }}</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="dialog.set({ item: null })">
+      <cbt-icon name="plus" [size]="16" /> {{ activeTab().add | t }}
+    </button>
+  </header>
+
+  <div class="row row-cols-1 row-cols-md-3 g-3 flex-none" role="tablist">
+    @for (tab of tabs; track tab.kind) {
+      @let counts = count(tab.kind);
+      <div class="col">
+        <button type="button" role="tab" class="card shadow-sm cbt-option-card" [class.active]="activeKind() === tab.kind" [attr.aria-selected]="activeKind() === tab.kind" (click)="selectTab(tab.kind)">
+          <i><cbt-icon [name]="tab.icon" [size]="19" /></i>
+          <span class="d-grid min-w-0">
+            <b>{{ tab.label | t }}</b>
+            <small class="text-body-secondary">{{ counts.total }} {{ 'Items' | t }} · {{ counts.enabled }} {{ 'Enabled' | t }}</small>
+          </span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <section class="card shadow-sm cbt-fill-card">
+    <header class="card-header d-flex flex-wrap align-items-center gap-2 py-2">
+      <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2 me-auto">
+        {{ activeTab().label | t }}
+        <span class="badge bg-primary-subtle text-primary-emphasis">{{ rows().length }}</span>
+      </h2>
+      <div class="input-group input-group-sm cbt-filter">
+        <span class="input-group-text pe-0 border-end-0"><cbt-icon name="search" [size]="15" /></span>
+        <input type="search" class="form-control border-start-0" [placeholder]="('Filter' | t) + '…'" [attr.aria-label]="'Filter' | t" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+      </div>
+    </header>
+
+    <div class="card-body p-0 overflow-auto">
+      <table class="table table-hover table-sticky align-middle mb-0">
+        <thead class="table-light">
+          <tr class="cbt-caption">
+            <th>{{ 'Name' | t }}</th>
+            <th>{{ 'Status' | t }}</th>
+            <th><span class="visually-hidden">{{ 'Edit' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (data.isLoading()) {
+            <tr><td colspan="3" class="text-center text-body-secondary py-4">{{ 'Loading…' | t }}</td></tr>
+          }
+          @for (row of visibleRows(); track row.id) {
+            <tr [class.is-off]="!row.isEnabled">
+              <td>
+                <b>{{ row.name }}</b>
+                @if (row.parent) {
+                  <small class="d-block text-body-secondary">{{ row.parent }}</small>
+                }
+              </td>
+              <td><cbt-chip [kind]="row.isEnabled ? 'on' : 'off'">{{ (row.isEnabled ? 'Enabled' : 'Disabled') | t }}</cbt-chip></td>
+              <td class="cbt-actions">
+                <div class="d-inline-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="dialog.set({ item: row.source })"><cbt-icon name="edit" [size]="14" /> {{ 'Edit' | t }}</button>
+                  <button type="button" class="btn btn-sm" [class]="row.isEnabled ? 'btn-outline-danger' : 'btn-outline-secondary'" [disabled]="busy()" (click)="toggle(row)">
+                    {{ (row.isEnabled ? 'Disable' : 'Enable') | t }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            @if (!data.isLoading()) {
+              <tr><td colspan="3" class="text-center text-body-secondary py-4">{{ 'No Training Found' | t }}</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (dialog(); as open) {
+    <cbt-master-item-dialog
+      [kind]="activeKind()"
+      [item]="open.item"
+      [engines]="data.value()?.engines ?? []"
+      [families]="data.value()?.families ?? []"
+      (closed)="dialog.set(null)"
+      (saved)="saved()"
+    />
+  }
+</main>

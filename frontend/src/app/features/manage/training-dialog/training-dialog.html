@@ -1,0 +1,82 @@
+<cbt-modal
+  [title]="(isEdit() ? 'Edit Training Description' : 'Create Training') | t"
+  [size]="isEdit() && auth.isAdmin() ? 'lg' : 'md'"
+  [busy]="saving()"
+  (closeRequested)="closed.emit()"
+>
+  <form id="training-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <!-- Engine model: administrators only (managers edit the title and description). -->
+    @if (auth.isAdmin()) {
+      <div class="mb-3">
+        <label class="form-label" for="training-engine">{{ 'Engine Model' | t }}</label>
+        <cbt-dropdown-select
+          inputId="training-engine"
+          formControlName="engineId"
+          placeholder="—"
+          [options]="engineOptions()"
+          [invalid]="form.controls.engineId.touched && form.controls.engineId.invalid"
+          block
+        />
+        @if (form.controls.engineId.touched && form.controls.engineId.invalid) {
+          <div class="invalid-feedback d-block">{{ 'Required' | t }}</div>
+        }
+      </div>
+    }
+
+    <div class="mb-3">
+      <label class="form-label" for="training-title">{{ 'Training Title' | t }}</label>
+      <input
+        id="training-title"
+        class="form-control"
+        [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"
+        formControlName="title"
+        maxlength="200"
+        autofocus
+      />
+      <div class="invalid-feedback">{{ 'Required' | t }}</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="training-description">{{ 'Training Description' | t }}</label>
+      <textarea id="training-description" class="form-control" formControlName="description" rows="4" maxlength="2000"></textarea>
+    </div>
+  </form>
+
+  @if (isEdit() && auth.isAdmin()) {
+    <div class="row g-3">
+      <div class="col-md-6">
+        <span class="form-label d-block mb-0">{{ '3D Model' | t }}</span>
+        <div class="form-text mt-0">{{ modelFileName() ?? ('Model Not Uploaded' | t) }}</div>
+        <cbt-file-drop
+          accept=".glb"
+          [maxSizeMb]="limits.model"
+          [progress]="modelProgress()"
+          [hint]="('GLB with optional Draco compression, up to' | t) + ' ' + limits.model + ' MB'"
+          (filesSelected)="uploadModel($event)"
+        />
+      </div>
+      <div class="col-md-6">
+        <span class="form-label d-block mb-0">{{ 'Card Image' | t }}</span>
+        @if (thumbnailId()) {
+          <div class="ratio ratio-21x9 rounded overflow-hidden mt-1">
+            <cbt-secure-image [assetId]="thumbnailId()" imageClass="object-fit-cover" />
+          </div>
+        }
+        <cbt-file-drop
+          accept=".png,.jpg,.jpeg,.webp,.gif"
+          [maxSizeMb]="limits.image"
+          [progress]="imageProgress()"
+          hint="PNG · JPG · WEBP · GIF"
+          (filesSelected)="uploadImage($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <div cbtModalFooter>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="closed.emit()">{{ 'Cancel' | t }}</button>
+    <button type="submit" form="training-form" class="btn btn-primary" [disabled]="saving()">
+      {{ (saving() ? 'Saving…' : isEdit() ? 'Save' : 'Create Training') | t }}
+    </button>
+  </div>
+</cbt-modal>

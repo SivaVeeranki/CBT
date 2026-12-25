@@ -1,0 +1,30 @@
+<div
+  class="cbt-drop rounded-3 bg-body-tertiary text-center text-body-secondary d-grid gap-1 p-4 mt-1 mb-3"
+  [class.is-dragging]="dragging()"
+  [class.opacity-50]="disabled()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <span class="cbt-drop-icon rounded-2 bg-primary-subtle text-primary mb-1"><cbt-icon name="upload" [size]="18" [strokeWidth]="2" /></span>
+
+  @if (busy()) {
+    <strong class="text-body">{{ 'Uploading…' | t }} {{ progress() }}%</strong>
+    <div class="progress w-100 mt-2 cbt-drop-progress" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="progress()"></div>
+    </div>
+  } @else {
+    <strong class="text-body">{{ 'Drag & Drop Files' | t }}</strong>
+    <span class="small">{{ 'or' | t }}</span>
+    <button type="button" class="btn btn-sm btn-outline-primary mt-1" [disabled]="disabled()" (click)="browse()">{{ 'Browse' | t }}</button>
+  }
+
+  @if (hint(); as text) {
+    <small class="form-text m-0">{{ text }}</small>
+  }
+  @if (error(); as message) {
+    <small class="text-danger fw-semibold" role="alert">{{ message }}</small>
+  }
+
+  <input #fileInput type="file" hidden [accept]="accept()" [multiple]="multiple()" (change)="onInputChange()" />
+</div>

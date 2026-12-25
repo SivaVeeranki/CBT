@@ -1,0 +1,173 @@
+<cbt-modal variant="drawer" [title]="(isNew() ? 'Add Step' : 'Edit Content') | t" [busy]="saving()" (closeRequested)="requestClose()">
+  <form id="step-form" class="cbt-step-form" [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+    <span class="badge bg-primary-subtle text-primary-emphasis mb-3 cbt-step-mode">{{ modeLabel() | t }}</span>
+
+    <!-- Part ------------------------------------------------------------ -->
+    <div class="mb-4">
+      <label class="form-label" for="step-part">{{ 'Part Name' | t }}</label>
+      @if (auth.isAdmin()) {
+        <cbt-dropdown-select
+          inputId="step-part"
+          formControlName="partId"
+          [options]="partChoices()"
+          [placeholder]="form.controls.partName.value || ('Select a part' | t)"
+          [invalid]="form.controls.partName.touched && form.controls.partName.invalid"
+          [searchable]="true"
+          block
+        />
+        @if (form.controls.partName.touched && form.controls.partName.invalid) {
+          <div class="invalid-feedback d-block">{{ 'Required' | t }}</div>
+        }
+      } @else {
+        <input id="step-part" class="form-control" [value]="form.controls.partName.value" readonly />
+      }
+    </div>
+
+    <!-- Content ---------------------------------------------------------- -->
+    @if (isPartMode()) {
+      <div class="mb-3">
+        <label class="form-label" for="step-description">{{ 'Description' | t }}</label>
+        <textarea
+          id="step-description"
+          class="form-control"
+          [class.is-invalid]="form.controls.description.hasError('maxLines')"
+          formControlName="description"
+          rows="4"
+          [maxlength]="descriptionMax"
+        ></textarea>
+        <div class="d-flex justify-content-between gap-2">
+          <div class="invalid-feedback d-block">
+            @if (form.controls.description.hasError('maxLines')) {
+              {{ 'Description can have at most 10 lines.' | t }}
+            }
+          </div>
+          <div class="form-text text-nowrap">{{ form.controls.description.value?.length ?? 0 }} / {{ descriptionMax }}</div>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="step-location">{{ 'Part Location' | t }}</label>
+        <textarea id="step-location" class="form-control" formControlName="partLocation" rows="2" maxlength="2000"></textarea>
+      </div>
+    } @else {
+      <div class="mb-4">
+        <h3 class="h6 fw-bold mb-1">{{ 'Step-By-Step Process' | t }}</h3>
+        <p class="form-text mt-0 mb-2">{{ 'Add or edit step headings and instructions directly in the editor. Use Heading 3 for step titles.' | t }}</p>
+        <cbt-rich-text-editor formControlName="procedureHtml" [ariaLabel]="'Step-By-Step Process' | t" />
+      </div>
+    }
+
+    <!-- Administrator settings -------------------------------------------- -->
+    @if (auth.isAdmin()) {
+      <hr class="my-4" />
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label" for="step-annotation">{{ 'Annotation' | t }}</label>
+          <input id="step-annotation" class="form-control" formControlName="annotation" maxlength="500" />
+          <div class="form-text">{{ 'Shown as a label on the part in the 3D view.' | t }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="step-node">{{ '3D Node Name' | t }}</label>
+          <input id="step-node" class="form-control" formControlName="modelNodeName" maxlength="200" [placeholder]="form.controls.partName.value ?? ''" />
+          <div class="form-text">{{ 'Name of the mesh or group in the GLB file. Defaults to the part name.' | t }}</div>
+        </div>
+      </div>
+
+      <span class="form-label d-block mb-0">{{ 'Step 3D Model (Optional)' | t }}</span>
+      <div class="form-text mt-0 mb-2">{{ 'Upload a GLB only when this step needs a different model.' | t }}</div>
+      @if (form.controls.modelAsset.value; as model) {
+        <div class="list-group mb-3">
+          <div class="list-group-item d-flex align-items-center gap-2">
+            <cbt-icon class="text-body-secondary" name="cube" [size]="16" />
+            <span class="fw-semibold text-truncate flex-grow-1">{{ model.fileName }}</span>
+            <small class="text-body-secondary text-nowrap">{{ model.sizeBytes | fileSize }}</small>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeStepModel()">
+              <cbt-icon name="trash" [size]="14" /> {{ 'Remove' | t }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <cbt-file-drop accept=".glb" [maxSizeMb]="limits.model" [progress]="modelProgress()" (filesSelected)="uploadStepModel($event)" />
+      }
+    }
+
+    <!-- Attachments: the whole section accepts dropped files. ------------- -->
+    <hr class="my-4" />
+    <section
+      class="cbt-attach rounded-3"
+      [class.is-dragging]="dragging()"
+      [attr.aria-label]="'Attachments' | t"
+      (dragover)="onDragOver($event)"
+      (dragleave)="dragging.set(false)"
+      (drop)="onDrop($event)"
+    >
+      <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+        <h3 class="h6 fw-bold mb-0">
+          {{ 'Attachments' | t }}
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis ms-1">{{ attachments.length }}</span>
+        </h3>
+        <button type="button" class="btn btn-primary cbt-add-document" [disabled]="documentProgress() !== null" (click)="browseDocuments()">
+          <cbt-icon name="plus" [size]="16" [strokeWidth]="2.4" /> {{ 'Add Document' | t }}
+        </button>
+      </div>
+
+      @if (attachments.length) {
+        <div class="d-grid gap-2" formArrayName="attachments">
+          @for (row of attachments.controls; track row; let i = $index) {
+            <div class="card cbt-attach-row" [formGroupName]="i">
+              <div class="card-body d-flex align-items-center gap-3 p-2">
+                <span class="cbt-attach-icon rounded-2 bg-primary-subtle text-primary flex-none"><cbt-icon name="file" [size]="18" /></span>
+                <div class="flex-grow-1 min-w-0">
+                  <label class="form-label small text-body-secondary mb-1" [for]="'attachment-title-' + i">{{ 'Document Title' | t }}</label>
+                  <input
+                    class="form-control"
+                    [id]="'attachment-title-' + i"
+                    [class.is-invalid]="row.controls.title.touched && row.controls.title.invalid"
+                    formControlName="title"
+                    maxlength="200"
+                  />
+                </div>
+                <small class="text-body-secondary text-truncate cbt-attach-file" [title]="row.controls.fileName.value">
+                  {{ row.controls.fileName.value }}
+                  @if (row.controls.sizeBytes.value) {
+                    <span class="d-block">{{ row.controls.sizeBytes.value | fileSize }}</span>
+                  }
+                </small>
+                <button type="button" class="btn btn-outline-danger btn-icon flex-none" [title]="'Delete' | t" [attr.aria-label]="'Delete' | t" (click)="removeAttachment(i)">
+                  <cbt-icon name="trash" [size]="16" />
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (documentProgress() !== null) {
+        <div class="d-flex align-items-center gap-2 mt-2 small">
+          <span class="text-nowrap">{{ 'Uploading…' | t }} {{ documentProgress() }}%</span>
+          <div class="progress flex-grow-1" role="progressbar" [attr.aria-valuenow]="documentProgress()" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="documentProgress()"></div>
+          </div>
+        </div>
+      }
+      @if (documentError(); as message) {
+        <div class="text-danger small fw-semibold mt-2" role="alert">{{ message }}</div>
+      }
+      <p class="form-text mb-0 mt-2">{{ 'PDF, DOC, DOCX or images · multiple files allowed · drag & drop supported' | t }}</p>
+      <input #documentInput type="file" hidden multiple [accept]="documentTypes" (change)="onDocumentsChosen(documentInput)" />
+    </section>
+  </form>
+
+  <div cbtModalFooter>
+    <button type="button" class="btn btn-outline-secondary me-auto" [disabled]="saving()" (click)="requestClose()">{{ 'Cancel' | t }}</button>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-outline-primary" [disabled]="saving()" (click)="save(true)">{{ 'Save & Add Next Step' | t }}</button>
+    }
+    <button type="submit" form="step-form" class="btn btn-primary" [disabled]="saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      }
+      {{ (saving() ? 'Saving…' : 'Save') | t }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary cbt-step-preview" [disabled]="saving()" (click)="preview()">{{ 'Preview' | t }}</button>
+  </div>
+</cbt-modal>

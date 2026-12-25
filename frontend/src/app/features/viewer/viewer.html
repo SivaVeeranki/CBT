@@ -1,0 +1,168 @@
+<main class="cbt-page cbt-viewer" [class.is-immersive]="layout.immersive()">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 flex-none">
+    <cbt-app-title />
+    @if (store.preview()) {
+      <div class="d-flex flex-wrap align-items-center gap-2 small" role="status">
+        <cbt-chip kind="info"><cbt-icon name="eye" [size]="13" /> {{ 'Training Preview' | t }}</cbt-chip>
+        @if (store.draft()) {
+          <cbt-chip kind="warn">{{ 'Unsaved Changes' | t }}</cbt-chip>
+          <span class="text-body-secondary">{{ 'Unsaved changes from the editor are shown. Nothing is saved until you save in the editor.' | t }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (store.loading()) {
+    <div class="cbt-empty">{{ 'Loading…' | t }}</div>
+  } @else if (store.notFound() || !store.training()) {
+    <div class="cbt-empty">
+      <p>{{ 'No Training Found' | t }}</p>
+      <button type="button" class="btn btn-outline-secondary" (click)="back()">{{ 'Back To Trainings' | t }}</button>
+    </div>
+  } @else {
+    @let training = store.training()!;
+    <div class="row g-3 flex-grow-1 min-h-0 cbt-viewer-grid">
+      <!-- Left: title, mode tabs and the parts list. -->
+      <aside class="col-12 col-lg-4 col-xl-3 col-xxxl-2 d-flex flex-column gap-3 min-h-0 cbt-viewer-left">
+        <!-- Title card; the mode band forms its bottom edge, with an arrow under the chosen mode. -->
+        <div class="card shadow-sm flex-none cbt-title-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-icon flex-none" [attr.aria-label]="backLabel() | t" (click)="back()">
+                <cbt-icon name="back" [size]="18" />
+                <span class="cbt-tip">{{ backLabel() | t }}</span>
+              </button>
+              <h1 class="h4 mb-0 text-truncate" [title]="training.title + ' · ' + training.engineName + ' · ' + ('Version' | t) + ' ' + pad2(training.version)">
+                {{ training.title }}
+              </h1>
+            </div>
+          </div>
+
+          <nav class="nav nav-pills nav-fill cbt-mode-band" role="tablist">
+              @for (mode of modes; track mode) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="nav-link"
+                  [class.active]="store.mode() === mode"
+                  [attr.aria-selected]="store.mode() === mode"
+                  (click)="store.changeMode(mode)"
+                >
+                  <cbt-icon [name]="modeIcons[mode]" [size]="20" />
+                  <span>{{ modeLabels[mode] | t }}</span>
+                  @if (store.completedModes().has(mode)) {
+                    <i class="cbt-mode-done bg-teal" [attr.aria-label]="'Completed' | t"><cbt-icon name="check" [size]="10" [strokeWidth]="3" /></i>
+                  }
+                </button>
+              }
+          </nav>
+        </div>
+
+        <cbt-parts-list class="flex-grow-1 min-h-0" [steps]="store.steps()" [selectedIndex]="store.index()" [mode]="store.mode()" (selected)="store.select($event)" />
+      </aside>
+
+      <!-- Right: 3D stage and step information. -->
+      <section class="col-12 col-lg-8 col-xl-9 col-xxxl-10 cbt-viewer-right" [class.is-info-hidden]="store.infoHidden()">
+        <div class="card shadow-sm overflow-hidden cbt-stage-card">
+          <header class="card-header d-flex flex-wrap align-items-center gap-2 py-2">
+            <div class="d-flex align-items-center gap-3 min-w-0 me-auto">
+              <h2 class="badge bg-primary-subtle text-info mb-0 text-uppercase cbt-stage-chip">{{ '3D View' | t }}</h2>
+              <span class="fw-bold fs-6 text-truncate">{{ store.step()?.partName ?? '—' }}</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              @if (store.mode() !== 'PartIdentification') {
+                <button type="button" class="btn btn-sm btn-outline-secondary" [class.active]="store.exploded()" [attr.aria-pressed]="store.exploded()" (click)="store.toggleExploded()">
+                  <cbt-icon name="exploded" [size]="15" />
+                  {{ (store.exploded() ? 'Normal View' : 'Exploded View') | t }}
+                </button>
+              }
+              <button type="button" class="btn btn-sm btn-outline-secondary" [class.active]="store.sectionView()" [attr.aria-pressed]="store.sectionView()" (click)="store.toggleSectionView()">
+                <cbt-icon name="section" [size]="15" />
+                {{ 'Section View' | t }}
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" [attr.aria-label]="(layout.immersive() ? 'Exit Full Screen' : 'Full Screen') | t" (click)="toggleImmersive()">
+                <cbt-icon [name]="layout.immersive() ? 'exit-fullscreen' : 'fullscreen'" [size]="16" />
+                <span class="cbt-tip cbt-tip-below">{{ (layout.immersive() ? 'Exit Full Screen' : 'Full Screen') | t }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary btn-icon"
+                [class.active]="store.infoHidden()"
+                [attr.aria-expanded]="!store.infoHidden()"
+                [attr.aria-label]="(store.infoHidden() ? 'Show Information' : 'Hide Information') | t"
+                (click)="store.infoHidden.set(!store.infoHidden())"
+              >
+                <cbt-icon name="info" [size]="16" />
+                <span class="cbt-tip cbt-tip-below">{{ (store.infoHidden() ? 'Show Information' : 'Hide Information') | t }}</span>
+              </button>
+            </div>
+          </header>
+
+          <cbt-model-stage
+            class="flex-grow-1 min-h-0"
+            [modelAssetId]="store.modelAssetId()"
+            [assemblyOrder]="store.assemblyOrder()"
+            [state]="store.sceneState()"
+            [sectionView]="store.sectionView()"
+            [engineView]="store.engineView()"
+            (partPicked)="store.selectByKey($event)"
+          >
+            @if (store.engineView()) {
+              <div class="badge rounded-pill bg-success-subtle text-success-emphasis d-flex align-items-center gap-2 px-3 py-2 cbt-engine-note" role="status">
+                <cbt-icon name="check-circle" [size]="15" />
+                {{ 'Module assembled to the engine' | t }}
+              </div>
+            }
+            @if (store.steps().length) {
+              <div class="btn-group bg-white border rounded-3 shadow p-1 cbt-dock" role="group" [attr.aria-label]="'Steps' | t">
+                <button type="button" class="btn btn-light btn-icon" [attr.aria-label]="'Previous' | t" [disabled]="store.isFirst()" (click)="store.previous()">
+                  <cbt-icon name="back" [size]="18" [strokeWidth]="2.2" />
+                </button>
+                <span class="d-flex align-items-baseline gap-2 px-3 small text-nowrap">
+                  <span class="fw-semibold text-body-secondary">{{ (store.mode() === 'PartIdentification' ? 'Part' : 'Step') | t }}</span>
+                  <b class="font-monospace-nums">{{ pad2(store.index() + 1) }} / {{ pad2(store.steps().length) }}</b>
+                </span>
+                <button type="button" class="btn btn-light btn-icon" [attr.aria-label]="'Next' | t" [disabled]="store.isLast()" (click)="store.next()">
+                  <cbt-icon name="forward" [size]="18" [strokeWidth]="2.2" />
+                </button>
+              </div>
+            }
+            @if (store.mode() !== 'PartIdentification') {
+              <div class="d-flex flex-column flex-xxl-row align-items-end align-items-xxl-center gap-2 cbt-stage-actions">
+                <button type="button" class="btn btn-light border text-primary shadow-sm" (click)="stage()?.replay()">
+                  <cbt-icon name="replay" [size]="16" /> {{ 'Replay' | t }}
+                </button>
+                @if (store.canAssembleToEngine()) {
+                  <button
+                    type="button"
+                    class="btn shadow-sm cbt-engine-btn"
+                    [class]="store.engineView() ? 'btn-light border text-primary' : 'btn-navy'"
+                    [attr.aria-pressed]="store.engineView()"
+                    (click)="store.toggleEngineView()"
+                  >
+                    <cbt-icon [name]="store.engineView() ? 'back' : 'engine-mount'" [size]="16" />
+                    {{ (store.engineView() ? 'Back To Module' : 'Assemble To Engine') | t }}
+                  </button>
+                }
+              </div>
+            }
+          </cbt-model-stage>
+        </div>
+
+        @if (!store.infoHidden()) {
+          <cbt-step-info-panel
+            [step]="store.step()"
+            [mode]="store.mode()"
+            [(tab)]="store.infoTab"
+            [canEdit]="auth.canEditContent() && !store.preview()"
+            [canComplete]="store.canComplete()"
+            [completed]="store.completedModes().has(store.mode())"
+            [completing]="store.completing()"
+            (editRequested)="editContent()"
+            (completeRequested)="store.complete()"
+          />
+        }
+      </section>
+    </div>
+  }
+</main>

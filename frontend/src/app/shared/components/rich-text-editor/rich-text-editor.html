@@ -1,0 +1,113 @@
+<div class="card cbt-editor" [class.opacity-75]="disabled()">
+  <div class="card-header bg-body-tertiary p-2">
+    <!-- mousedown is cancelled so the editor keeps its selection while a button is pressed. -->
+    <div class="btn-toolbar gap-1 align-items-center" role="toolbar" [attr.aria-label]="ariaLabel()">
+      @for (group of commandGroups; track $index) {
+        <div class="btn-group btn-group-sm" role="group">
+          @for (item of group; track item.command) {
+            <button
+              type="button"
+              class="btn btn-light"
+              [class]="'cmd-' + item.command"
+              [title]="item.label | t"
+              [attr.aria-label]="item.label | t"
+              [disabled]="disabled() || sourceMode()"
+              (mousedown)="$event.preventDefault()"
+              (click)="run(item)"
+            >
+              {{ item.glyph | t }}
+            </button>
+          }
+        </div>
+      }
+
+      <select
+        #format
+        class="form-select form-select-sm cbt-editor-select"
+        [attr.aria-label]="'Paragraph Format' | t"
+        [disabled]="disabled() || sourceMode()"
+        (change)="applySelect('formatBlock', format)"
+      >
+        <option value="">{{ 'Format' | t }}</option>
+        @for (option of blockFormats; track option.value) {
+          <option [value]="option.value">{{ option.label | t }}</option>
+        }
+      </select>
+      <select
+        #size
+        class="form-select form-select-sm cbt-editor-select"
+        [attr.aria-label]="'Font Size' | t"
+        [disabled]="disabled() || sourceMode()"
+        (change)="applySelect('fontSize', size)"
+      >
+        <option value="">{{ 'Size' | t }}</option>
+        @for (option of fontSizes; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+
+      <input
+        type="color"
+        class="form-control form-control-color"
+        value="#000000"
+        [title]="'Text Colour' | t"
+        [attr.aria-label]="'Text Colour' | t"
+        [disabled]="disabled() || sourceMode()"
+        (change)="setColour('foreColor', $any($event.target).value)"
+      />
+      <input
+        type="color"
+        class="form-control form-control-color"
+        value="#ffff00"
+        [title]="'Highlight Colour' | t"
+        [attr.aria-label]="'Highlight Colour' | t"
+        [disabled]="disabled() || sourceMode()"
+        (change)="setColour('hiliteColor', $any($event.target).value)"
+      />
+
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-light" [disabled]="disabled() || sourceMode()" (mousedown)="$event.preventDefault()" (click)="insertImage()">{{ 'Image' | t }}</button>
+        <button type="button" class="btn btn-light" [disabled]="disabled() || sourceMode()" (mousedown)="$event.preventDefault()" (click)="insertTable()">{{ 'Table' | t }}</button>
+        <button type="button" class="btn btn-light" [disabled]="disabled() || sourceMode()" (mousedown)="$event.preventDefault()" (click)="insertLink()">{{ 'Link' | t }}</button>
+        <button type="button" class="btn btn-light" [disabled]="disabled() || sourceMode()" (mousedown)="$event.preventDefault()" (click)="run({ command: 'unlink', label: 'Unlink', glyph: 'Unlink' })">{{ 'Unlink' | t }}</button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-light cbt-editor-source"
+        [class.active]="sourceMode()"
+        [attr.aria-pressed]="sourceMode()"
+        [title]="'HTML Source' | t"
+        [disabled]="disabled()"
+        (click)="toggleSource()"
+      >
+        HTML
+      </button>
+    </div>
+  </div>
+
+  <div
+    #editable
+    class="card-body cbt-editor-area cbt-rich"
+    [class.d-none]="sourceMode()"
+    [attr.contenteditable]="!disabled()"
+    role="textbox"
+    aria-multiline="true"
+    [attr.aria-label]="ariaLabel()"
+    [style.min-height.rem]="minHeight() / 14"
+    (input)="emitChange()"
+    (blur)="touched()"
+    (paste)="onPaste($event)"
+  ></div>
+
+  @if (sourceMode()) {
+    <textarea
+      class="form-control border-0 rounded-0 font-monospace small cbt-editor-code"
+      spellcheck="false"
+      [attr.aria-label]="'HTML Source' | t"
+      [style.min-height.rem]="minHeight() / 14"
+      [value]="source()"
+      (input)="sourceChanged($any($event.target).value)"
+      (blur)="touched()"
+    ></textarea>
+  }
+</div>

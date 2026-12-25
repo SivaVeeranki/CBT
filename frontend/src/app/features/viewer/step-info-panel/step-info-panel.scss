@@ -1,0 +1,32 @@
+@use 'functions' as *;
+
+// Bootstrap card with header tabs; only the entrance animation, multi-line
+// plain text and the attachment icon size are custom.
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.nav-link {
+  white-space: nowrap;
+}
+
+.cbt-info-body {
+  animation: cbt-up 0.3s var(--cbt-ease) backwards;
+}
+
+.cbt-plain {
+  white-space: pre-line;
+}
+
+.cbt-attachment-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: rem(34);
+  height: rem(34);
+}
+
+.list-group:has(> p) {
+  --bs-list-group-border-width: 0;
+}

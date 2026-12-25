@@ -1,0 +1,260 @@
+// Bootstrap 5.3, themed for IHI through its Sass variables.
+//
+// Every page is built from Bootstrap's grid, components (card, btn, form-*,
+// nav, list-group, table, badge, modal, offcanvas, dropdown, toast, progress)
+// and utilities. Setting the variables here makes those classes match the
+// prototype, so templates use plain Bootstrap markup instead of custom CSS.
+//
+// Sizes are in rem: the root font grows on large displays (see _base.scss),
+// so spacing, controls and the grid scale together on 22"+, 4K and 8K
+// screens. f.rem(14) is 1rem, the prototype's 14px base.
+//
+// Extra breakpoints for large monitors and video walls:
+//   xxxl ≥ 1920px · qhd ≥ 2560px · uhd ≥ 3840px · fuhd (8K) ≥ 7680px
+// so classes such as `col-qhd-3` or `d-uhd-flex` exist.
+//
+// Only Bootstrap's CSS is used. Interactive behaviour (modals, dropdowns,
+// toasts) is driven by Angular components that render Bootstrap markup, so
+// bootstrap.bundle.js is not loaded.
+@use 'functions' as f;
+
+// ---------------------------------------------------------------- Options
+$enable-dark-mode: false;
+$enable-shadows: false;
+$enable-negative-margins: true;
+$enable-smooth-scroll: false;
+
+// ---------------------------------------------------------------- Grid
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+  xxxl: 1920px,
+  qhd: 2560px,
+  uhd: 3840px,
+  fuhd: 7680px,
+);
+
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+  xxl: 1320px,
+  xxxl: 1800px,
+  qhd: 2400px,
+  uhd: 3600px,
+  fuhd: 7200px,
+);
+
+$grid-gutter-width: f.rem(20);
+
+// ---------------------------------------------------------------- Colours (IHI palette)
+$ihi-navy: #0b2a5b;
+$ihi-blue: #1e52a6;
+$ihi-mid: #3078cd;
+$ihi-sky: #53b0ed;
+$ihi-teal: #37aeb4;
+$ihi-lime: #c5ef69;
+
+$primary: $ihi-blue;
+$secondary: #5f7391;
+$success: #13807f;
+$info: $ihi-mid;
+$warning: #b26a00;
+$danger: #c0392b;
+$light: #f2f6fb;
+$dark: $ihi-navy;
+
+// Theme colours, plus `navy` (btn-navy, bg-navy, text-navy …) and `teal`.
+$theme-colors: (
+  'primary': $primary,
+  'secondary': $secondary,
+  'success': $success,
+  'info': $info,
+  'warning': $warning,
+  'danger': $danger,
+  'light': $light,
+  'dark': $dark,
+  'navy': $ihi-navy,
+  'teal': $ihi-teal,
+);
+
+$body-bg: #eef3f9;
+$body-color: #0f2442;
+$body-secondary-color: #5f7391;
+$body-tertiary-bg: $light;
+$border-color: #e2e9f2;
+$border-color-translucent: rgba($ihi-navy, 0.12);
+$link-color: $primary;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$primary-bg-subtle: #e8f0fc;
+$primary-border-subtle: #c8d6e8;
+$primary-text-emphasis: $ihi-blue;
+$success-bg-subtle: #e3f5f2;
+$success-text-emphasis: #13807f;
+$danger-bg-subtle: #fdecea;
+$danger-text-emphasis: #c0392b;
+$warning-bg-subtle: #fff4e0;
+$warning-text-emphasis: #b26a00;
+$info-bg-subtle: #e8f0fc;
+$info-text-emphasis: $ihi-blue;
+
+// ---------------------------------------------------------------- Typography
+$font-family-sans-serif: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Arial,
+  sans-serif;
+$font-size-base: 1rem;
+$font-size-sm: f.rem(12.5);
+$font-size-lg: f.rem(16);
+$line-height-base: 1.5;
+$headings-font-weight: 700;
+$headings-color: $body-color;
+$small-font-size: 0.875em;
+
+// ---------------------------------------------------------------- Shape and shadow
+$border-radius: f.rem(8);
+$border-radius-sm: f.rem(6);
+$border-radius-lg: f.rem(10);
+$border-radius-xl: f.rem(14);
+$box-shadow-sm: 0 1px 2px rgba($ihi-navy, 0.05);
+$box-shadow: 0 1px 2px rgba($ihi-navy, 0.06), 0 8px 22px -14px rgba($ihi-navy, 0.3);
+$box-shadow-lg: 0 24px 50px -18px rgba($ihi-navy, 0.45);
+
+// ---------------------------------------------------------------- Buttons and inputs
+$input-btn-focus-width: 0.25rem;
+$input-btn-focus-color-opacity: 0.15;
+$input-btn-focus-color: rgba($ihi-mid, 0.15);
+
+$btn-font-weight: 600;
+$btn-font-size: f.rem(13);
+$btn-padding-y: f.rem(8);
+$btn-padding-x: f.rem(14);
+$btn-font-size-sm: f.rem(12.5);
+$btn-padding-y-sm: f.rem(5);
+$btn-padding-x-sm: f.rem(10);
+$btn-font-size-lg: f.rem(14.5);
+$btn-padding-y-lg: f.rem(11);
+$btn-padding-x-lg: f.rem(18);
+$btn-border-radius: $border-radius;
+$btn-border-radius-sm: $border-radius-sm;
+$btn-border-radius-lg: $border-radius;
+$btn-disabled-opacity: 0.5;
+
+$input-font-size: f.rem(13.5);
+$input-padding-y: f.rem(9);
+$input-padding-x: f.rem(12);
+$input-bg: #fff;
+$input-border-color: #dbe4ef;
+$input-focus-border-color: $ihi-mid;
+$input-disabled-bg: $light;
+$input-placeholder-color: #8a9ab3;
+$input-group-addon-bg: #fff;
+$input-group-addon-color: $body-secondary-color;
+$form-label-font-size: f.rem(12.5);
+$form-label-font-weight: 600;
+$form-label-color: $body-secondary-color;
+$form-label-margin-bottom: f.rem(6);
+$form-text-font-size: f.rem(11.5);
+$form-feedback-font-size: f.rem(11.5);
+$form-select-indicator-color: $body-secondary-color;
+
+// ---------------------------------------------------------------- Components
+// Surfaces are white on the light blue-grey page (Bootstrap defaults them to
+// the body background).
+$card-bg: #fff;
+$list-group-bg: #fff;
+$table-bg: #fff;
+$nav-tabs-link-active-bg: #fff;
+$modal-content-bg: #fff;
+$offcanvas-bg-color: #fff;
+$dropdown-bg: #fff;
+$toast-background-color: #fff;
+
+$card-border-color: $border-color;
+$card-border-radius: $border-radius-lg;
+$card-cap-bg: #fff;
+$card-cap-padding-y: f.rem(10);
+$card-cap-padding-x: f.rem(16);
+$card-spacer-y: f.rem(16);
+$card-spacer-x: f.rem(18);
+$card-title-spacer-y: f.rem(6);
+
+$list-group-border-color: $border-color;
+$list-group-item-padding-y: f.rem(9);
+$list-group-item-padding-x: f.rem(12);
+$list-group-hover-bg: #f7faff;
+$list-group-active-bg: $primary-bg-subtle;
+$list-group-active-color: $ihi-blue;
+$list-group-active-border-color: $primary-bg-subtle;
+$list-group-action-color: $body-color;
+
+$nav-link-font-size: f.rem(13);
+$nav-link-font-weight: 600;
+$nav-link-color: $body-secondary-color;
+$nav-link-hover-color: $body-color;
+$nav-link-padding-y: f.rem(12);
+$nav-link-padding-x: f.rem(12);
+$nav-tabs-border-color: $border-color;
+$nav-tabs-link-active-color: $ihi-blue;
+$nav-tabs-link-active-border-color: transparent transparent $ihi-blue;
+$nav-pills-link-active-bg: #fff;
+$nav-pills-link-active-color: $ihi-blue;
+
+$badge-font-size: 0.85em;
+$badge-font-weight: 700;
+$badge-padding-y: 0.4em;
+$badge-padding-x: 0.65em;
+$badge-border-radius: $border-radius-sm;
+
+$table-cell-padding-y: f.rem(12);
+$table-cell-padding-x: f.rem(16);
+$table-cell-vertical-align: middle;
+$table-th-font-weight: 700;
+$table-border-color: $border-color;
+$table-hover-bg-factor: 0.03;
+$table-hover-bg: rgba($ihi-blue, 0.03);
+
+$modal-inner-padding: f.rem(20);
+$modal-header-padding: f.rem(16) f.rem(20);
+$modal-content-border-color: transparent;
+$modal-content-border-radius: f.rem(12);
+$modal-content-box-shadow-xs: $box-shadow-lg;
+$modal-backdrop-bg: #081a3a;
+$modal-backdrop-opacity: 0.45;
+$modal-sm: f.rem(440);
+$modal-md: f.rem(560);
+$modal-lg: f.rem(820);
+$modal-xl: f.rem(1140);
+$offcanvas-horizontal-width: f.rem(620);
+$offcanvas-padding-y: f.rem(16);
+$offcanvas-padding-x: f.rem(20);
+
+$dropdown-border-color: $border-color;
+$dropdown-font-size: f.rem(13.5);
+$dropdown-link-hover-bg: $light;
+$dropdown-link-active-bg: $primary-bg-subtle;
+$dropdown-link-active-color: $ihi-blue;
+$dropdown-box-shadow: $box-shadow-lg;
+
+$toast-max-width: f.rem(400);
+$toast-font-size: f.rem(13.5);
+$toast-padding-x: f.rem(14);
+$toast-padding-y: f.rem(10);
+$toast-border-radius: $border-radius-lg;
+$toast-box-shadow: $box-shadow-lg;
+
+$progress-height: f.rem(6);
+$progress-bar-bg: $primary;
+$progress-border-radius: 999px;
+
+$alert-padding-y: f.rem(10);
+$alert-padding-x: f.rem(12);
+
+$btn-close-width: f.rem(12);
+
+@import 'bootstrap/scss/bootstrap';

@@ -1,0 +1,62 @@
+<div class="dropdown" (keydown)="onKeydown($event)">
+  <button
+    #trigger
+    type="button"
+    class="btn btn-outline-secondary dropdown-toggle cbt-dropdown-toggle"
+    [class.btn-sm]="size() === 'sm'"
+    [class.btn-lg]="size() === 'lg'"
+    [class.w-100]="block()"
+    [class.show]="open()"
+    [class.is-invalid]="invalid()"
+    [id]="inputId()"
+    [disabled]="disabled()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="menuId()"
+    [attr.aria-label]="ariaLabel() ?? null"
+    (click)="toggle()"
+  >
+    <span class="text-truncate" [class.text-body-secondary]="!selected()">{{ selected()?.label ?? placeholder() }}</span>
+  </button>
+
+  @if (open()) {
+    <div #menu class="dropdown-menu show cbt-dropdown-menu">
+      @if (searchable()) {
+        <div class="px-2 pb-2 mb-1 border-bottom">
+          <input
+            type="search"
+            class="form-control form-control-sm"
+            [placeholder]="'Search' | t"
+            [attr.aria-label]="'Search' | t"
+            [attr.aria-controls]="menuId()"
+            [value]="query()"
+            (input)="onQuery($any($event.target).value)"
+          />
+        </div>
+      }
+      <ul class="list-unstyled mb-0 cbt-dropdown-list" role="listbox" [id]="menuId()" [attr.aria-labelledby]="inputId()">
+        @for (option of visibleOptions(); track $index; let i = $index) {
+          <li role="option" [attr.aria-selected]="option.value === value()">
+            <button
+              type="button"
+              class="dropdown-item"
+              [class.active]="option.value === value()"
+              [class.focus]="i === activeIndex()"
+              [disabled]="option.disabled"
+              tabindex="-1"
+              (mouseenter)="activeIndex.set(i)"
+              (click)="choose(option)"
+            >
+              {{ option.label }}
+              @if (option.hint) {
+                <small class="text-body-secondary ms-1">· {{ option.hint }}</small>
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="dropdown-item-text text-body-secondary small">{{ 'No results' | t }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

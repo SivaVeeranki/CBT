@@ -1,0 +1,32 @@
+@use 'functions' as *;
+
+// Bootstrap's modal / offcanvas markup is rendered by Angular, so only the
+// entrance animations and the footer background are added here.
+.modal-dialog {
+  animation: cbt-pop 0.28s var(--cbt-ease) both;
+}
+
+.modal-backdrop,
+.offcanvas-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+.cbt-drawer {
+  --bs-offcanvas-width: #{rem(860)};
+  box-shadow: -30px 0 80px -30px rgba(11, 42, 91, 0.6);
+  animation: cbt-drawer 0.38s var(--cbt-ease) both;
+}
+
+.cbt-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: rem(8);
+  padding: rem(14) rem(20);
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bs-tertiary-bg);
+
+  &:empty {
+    display: none;
+  }
+}

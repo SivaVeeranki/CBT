@@ -1,0 +1,34 @@
+@use 'functions' as *;
+
+// Bootstrap card + list group; only the sizes of the header search and the
+// secondary line colour are set here.
+:host {
+  display: flex;
+  min-height: 0;
+}
+
+.card {
+  flex: 1;
+}
+
+.card-header {
+  min-height: rem(50);
+}
+
+.cbt-parts-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-group-item {
+  font-size: rem(13.5);
+
+  .cbt-part-sub {
+    font-size: rem(11.5);
+    color: var(--bs-secondary-color);
+  }
+
+  &.active .cbt-part-sub {
+    color: var(--cbt-mid);
+  }
+}

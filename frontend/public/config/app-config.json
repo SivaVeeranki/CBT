@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "/api",
+  "defaultLanguage": "en",
+  "maxUploadSizeMb": {
+    "model": 500,
+    "document": 50,
+    "image": 10
+  }
+}

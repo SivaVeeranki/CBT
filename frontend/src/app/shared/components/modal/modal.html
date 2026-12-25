@@ -1,0 +1,62 @@
+@if (variant() === 'drawer') {
+  <!-- Drawer: Bootstrap offcanvas from the right. -->
+  <div class="offcanvas-backdrop fade show" (click)="requestClose()"></div>
+  <section
+    #panel
+    class="offcanvas offcanvas-end show cbt-drawer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="titleId"
+    tabindex="-1"
+    (keydown)="trapFocus($event)"
+  >
+    <ng-container *ngTemplateOutlet="header; context: { $implicit: 'offcanvas' }" />
+    <div class="offcanvas-body">
+      <ng-container *ngTemplateOutlet="body" />
+    </div>
+    <footer class="cbt-modal-footer">
+      <ng-container *ngTemplateOutlet="footer" />
+    </footer>
+  </section>
+} @else {
+  <!-- Dialog: Bootstrap modal, centred, body scrolls when tall. -->
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" role="presentation" (click)="requestClose()">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" [class.modal-sm]="size() === 'sm'" [class.modal-lg]="size() === 'lg'">
+      <section
+        #panel
+        class="modal-content"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="titleId"
+        tabindex="-1"
+        (click)="$event.stopPropagation()"
+        (keydown)="trapFocus($event)"
+      >
+        <ng-container *ngTemplateOutlet="header; context: { $implicit: 'modal' }" />
+        <div class="modal-body">
+          <ng-container *ngTemplateOutlet="body" />
+        </div>
+        <footer class="modal-footer cbt-modal-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </footer>
+      </section>
+    </div>
+  </div>
+}
+
+<ng-template #header let-kind>
+  <header [class]="kind + '-header border-bottom'">
+    <div class="min-w-0">
+      @if (eyebrow(); as label) {
+        <span class="badge bg-primary-subtle text-primary-emphasis mb-2">{{ label }}</span>
+      }
+      <h2 [class]="kind + '-title h5 mb-0'" [id]="titleId">{{ title() }}</h2>
+    </div>
+    <button type="button" class="btn-close ms-auto" [attr.aria-label]="'Close' | t" [disabled]="busy()" (click)="requestClose()"></button>
+  </header>
+</ng-template>
+
+<!-- Projected once; the templates above place it in the active variant. -->
+<ng-template #body><ng-content /></ng-template>
+<ng-template #footer><ng-content select="[cbtModalFooter]" /></ng-template>

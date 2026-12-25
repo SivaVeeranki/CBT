@@ -1,0 +1,94 @@
+@use 'functions' as *;
+
+// Root font size drives every rem-based size in the app. Stepping it up on
+// large displays keeps text and controls readable on 22"+ monitors, 4K and 8K
+// screens without a separate layout.
+// --cbt-text-scale is the user's accessibility text size (TextSizeService).
+html {
+  font-size: calc(14px * var(--cbt-text-scale, 1));
+
+  @include up(xxxl) {
+    font-size: calc(15px * var(--cbt-text-scale, 1));
+  }
+  @include up(qhd) {
+    font-size: calc(18px * var(--cbt-text-scale, 1));
+  }
+  @include up(uhd) {
+    font-size: calc(26px * var(--cbt-text-scale, 1));
+  }
+  @include up(fuhd) {
+    font-size: calc(50px * var(--cbt-text-scale, 1));
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.015em;
+}
+
+.btn {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--cbt-ease);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(83, 176, 237, 0.45);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(83, 176, 237, 0.3);
+}
+
+// Thin scrollbars inside panels.
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cbt-line-strong) transparent;
+}
+
+@keyframes cbt-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes cbt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes cbt-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

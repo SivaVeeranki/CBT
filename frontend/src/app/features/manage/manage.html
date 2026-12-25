@@ -1,0 +1,171 @@
+<main class="cbt-page cbt-manage">
+  <cbt-app-title />
+
+  @if (training.isLoading() && !training.value()) {
+    <div class="cbt-empty">{{ 'Loading…' | t }}</div>
+  } @else if (training.error() || !training.value()) {
+    <div class="cbt-empty">{{ 'No Training Found' | t }}</div>
+  } @else {
+    @let item = training.value()!;
+
+    <!-- Header -------------------------------------------------------------- -->
+    <!-- Managers see only the title; administrators also see the description, engine, version and status. -->
+    <header class="d-flex flex-wrap flex-xl-nowrap gap-3 flex-none" [class]="auth.isAdmin() ? 'align-items-start' : 'align-items-center'">
+      <a class="btn btn-outline-secondary btn-icon flex-none" [class.mt-1]="auth.isAdmin()" routerLink="/" [attr.aria-label]="'Trainings' | t">
+        <cbt-icon name="back" [size]="18" />
+        <span class="cbt-tip">{{ 'Trainings' | t }}</span>
+      </a>
+      <div class="flex-grow-1 min-w-0">
+        <h1 class="h3 mb-0">{{ item.title }}</h1>
+        @if (auth.isAdmin()) {
+          @if (item.description) {
+            <p class="small text-body-secondary mt-1 mb-2 cbt-manage-desc">{{ item.description }}</p>
+          }
+          <div class="d-flex flex-wrap gap-2 mt-1">
+            <cbt-chip>{{ item.engineName }}</cbt-chip>
+            <cbt-chip>{{ 'Version' | t }} {{ pad2(item.version) }}</cbt-chip>
+            <cbt-chip [kind]="item.isEnabled ? 'on' : 'off'">{{ (item.isEnabled ? 'Enabled' : 'Disabled') | t }}</cbt-chip>
+            <cbt-chip [kind]="item.isPublished ? 'info' : 'warn'">{{ (item.isPublished ? 'Published' : 'Not Published') | t }}</cbt-chip>
+            <cbt-chip [kind]="item.modelAsset ? 'ok' : 'warn'">
+              <cbt-icon name="cube" [size]="12" [strokeWidth]="2" /> {{ item.modelAsset?.fileName ?? ('Model Not Uploaded' | t) }}
+            </cbt-chip>
+          </div>
+        }
+      </div>
+      <div class="d-flex flex-wrap gap-2 cbt-manage-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="openPreview()"><cbt-icon name="eye" [size]="16" /> {{ 'Preview' | t }}</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="editingDetails.set(true)"><cbt-icon name="edit" [size]="16" /> {{ 'Edit Training Description' | t }}</button>
+        @if (auth.isAdmin()) {
+          <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="toggleTraining()">
+            <cbt-icon name="power" [size]="16" /> {{ (item.isEnabled ? 'Disable' : 'Enable') | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="busy() || !canPublish()"
+            [title]="canPublish() ? '' : ('Steps Need Content' | t)"
+            (click)="publish()"
+          >
+            <cbt-icon name="send" [size]="16" /> {{ 'Publish' | t }}
+          </button>
+        }
+      </div>
+    </header>
+
+    <!-- Mode cards ---------------------------------------------------------- -->
+    <div class="row row-cols-1 row-cols-md-3 g-3 flex-none" role="tablist">
+      @for (mode of modes; track mode) {
+        <div class="col">
+          <button type="button" role="tab" class="card shadow-sm cbt-option-card" [class.active]="selectedMode() === mode" [attr.aria-selected]="selectedMode() === mode" (click)="selectMode(mode)">
+            <i><cbt-icon [name]="modeIcons[mode]" [size]="19" /></i>
+            <span class="d-grid min-w-0">
+              <b>{{ modeLabels[mode] | t }}</b>
+              <small class="text-body-secondary">{{ stepCount(mode) }} {{ (mode === 'PartIdentification' ? 'Parts' : 'Steps') | t }}</small>
+            </span>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Steps table ---------------------------------------------------------- -->
+    <section class="card shadow-sm cbt-fill-card">
+      <header class="card-header d-flex flex-wrap align-items-center gap-2 py-2">
+        <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2 me-auto">
+          {{ modeLabels[selectedMode()] | t }}
+          <span class="fw-normal text-body-secondary">{{ (selectedMode() === 'PartIdentification' ? 'Parts' : 'Steps') | t }}</span>
+          <span class="badge bg-primary-subtle text-primary-emphasis">{{ steps().length }}</span>
+        </h2>
+        <div class="input-group input-group-sm cbt-filter">
+          <span class="input-group-text pe-0 border-end-0"><cbt-icon name="search" [size]="15" /></span>
+          <input type="search" class="form-control border-start-0" [placeholder]="('Filter' | t) + '…'" [attr.aria-label]="'Filter' | t" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+        </div>
+        @if (auth.isAdmin()) {
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditor(null)"><cbt-icon name="plus" [size]="16" /> {{ 'Add Step' | t }}</button>
+        }
+      </header>
+
+      <div class="card-body p-0 overflow-auto">
+        <table class="table table-hover table-sticky align-middle mb-0">
+          <thead class="table-light">
+            <tr class="cbt-caption">
+              @if (auth.isAdmin()) {
+                <th>#</th>
+              }
+              <th>{{ 'Part Name' | t }}</th>
+              @if (auth.isAdmin()) {
+                <th>{{ '3D Model' | t }}</th>
+              }
+              <th>{{ 'Attachments' | t }}</th>
+              @if (auth.isAdmin()) {
+                <th>{{ 'Status' | t }}</th>
+              }
+              <th class="text-end cbt-action-col">{{ 'Action' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (step of visibleSteps(); track step.id) {
+              <tr [class.is-off]="!step.isEnabled">
+                @if (auth.isAdmin()) {
+                  <td><span class="cbt-num">{{ pad2(step.sequenceNo) }}</span></td>
+                }
+                <td class="fw-semibold">{{ step.partName }}</td>
+                @if (auth.isAdmin()) {
+                  <td>
+                    @if (step.modelAsset) {
+                      <cbt-chip kind="ok"><cbt-icon name="cube" [size]="12" [strokeWidth]="2" /> {{ step.modelAsset.fileName }}</cbt-chip>
+                    } @else {
+                      <cbt-chip [kind]="item.modelAsset ? 'ok' : 'warn'">
+                        <cbt-icon name="cube" [size]="12" [strokeWidth]="2" /> {{ (item.modelAsset ? 'Uploaded' : 'Not Uploaded') | t }}
+                      </cbt-chip>
+                    }
+                  </td>
+                }
+                <td>
+                  <cbt-chip [kind]="step.attachments.length ? 'info' : 'mute'" [attr.title]="'Attachments' | t">
+                    <cbt-icon name="clip" [size]="12" [strokeWidth]="2" /> {{ step.attachments.length }}
+                  </cbt-chip>
+                </td>
+                @if (auth.isAdmin()) {
+                  <td><cbt-chip [kind]="step.isEnabled ? 'on' : 'off'">{{ (step.isEnabled ? 'Enabled' : 'Disabled') | t }}</cbt-chip></td>
+                }
+                <td class="cbt-actions">
+                  <div class="d-inline-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary cbt-edit-content" (click)="openEditor(step)">
+                      <cbt-icon name="edit" [size]="14" /> {{ 'Edit Content' | t }}
+                    </button>
+                    @if (auth.isAdmin()) {
+                      <button type="button" class="btn btn-sm" [class]="step.isEnabled ? 'btn-outline-danger' : 'btn-outline-secondary'" [disabled]="busy()" (click)="toggleStep(step)">
+                        {{ (step.isEnabled ? 'Disable' : 'Enable') | t }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="auth.isAdmin() ? 6 : 3" class="text-center text-body-secondary py-4">{{ 'No Training Found' | t }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @for (state of editors(); track state.key) {
+      <cbt-step-editor
+        [training]="item"
+        [mode]="selectedMode()"
+        [step]="state.step"
+        [draft]="state.draft"
+        [restoredDirty]="state.draft !== null"
+        (closed)="closeEditor()"
+        (saved)="onSaved($event)"
+        (previewRequested)="previewDraft($event)"
+      />
+    }
+
+    @if (editingDetails()) {
+      <cbt-training-dialog [training]="item" (closed)="editingDetails.set(false)" (saved)="detailsSaved()" (assetsChanged)="training.reload()" />
+    }
+  }
+</main>

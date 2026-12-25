@@ -1,0 +1,82 @@
+@use 'functions' as *;
+
+// Bootstrap card, button groups, small selects and colour inputs; only the
+// focus ring, the command glyph styles and the step separators are custom.
+.cbt-editor:focus-within {
+  border-color: var(--cbt-mid);
+  box-shadow: 0 0 0 0.25rem rgba(48, 120, 205, 0.12);
+}
+
+.btn-toolbar .btn {
+  // Plain text buttons, as in the prototype; a light fill on hover.
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-bg: var(--cbt-active);
+  --bs-btn-active-border-color: var(--cbt-mid);
+  min-width: rem(30);
+  font-weight: 600;
+  border-radius: var(--bs-border-radius-sm) !important;
+}
+
+.cmd-bold {
+  font-weight: 800;
+}
+
+.cmd-italic {
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+
+.cmd-underline {
+  text-decoration: underline;
+}
+
+.cmd-strikeThrough {
+  text-decoration: line-through;
+}
+
+.cbt-editor-select {
+  width: auto;
+  min-width: rem(84);
+}
+
+.form-control-color {
+  width: rem(34);
+  height: rem(30);
+  padding: rem(3);
+}
+
+.cbt-editor-area {
+  outline: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+
+  &:empty::before {
+    content: attr(aria-label);
+    color: var(--bs-secondary-color);
+    opacity: 0.7;
+  }
+
+  // Each step heading starts a new section, separated by a rule as in the prototype.
+  // Step titles are plain bold text while editing (the viewer styles them as labels).
+  ::ng-deep h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--bs-body-color);
+  }
+
+  ::ng-deep h3:not(:first-child) {
+    margin-top: rem(16);
+    padding-top: rem(16);
+    border-top: 1px solid var(--bs-border-color);
+  }
+}
+
+.cbt-editor-code {
+  resize: vertical;
+  box-shadow: none !important;
+}

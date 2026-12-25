@@ -1,0 +1,6 @@
+// Global stylesheet: design tokens, Bootstrap (themed for IHI), base rules and
+// the few shared styles Bootstrap has no class for.
+@use 'tokens';
+@use 'vendor-bootstrap';
+@use 'base';
+@use 'components';

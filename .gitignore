@@ -1,0 +1,23 @@
+# .NET build output
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# Angular / Node
+**/node_modules/
+**/.angular/
+**/dist/
+**/.angular-cache/
+npm-debug.log*
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Runtime data written by the API (uploaded files, outgoing mail)
+storage/
+mail/

@@ -1,0 +1,10 @@
+@use 'functions' as *;
+
+// Layout is Bootstrap; only the filter width is set here.
+.cbt-filter {
+  width: rem(240);
+
+  @include down(md) {
+    width: rem(170);
+  }
+}

@@ -1,0 +1,75 @@
+<main class="cbt-page cbt-library">
+  <header class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <cbt-app-title />
+      <h1 class="h2 d-flex align-items-center gap-2 mt-1 mb-0">
+        {{ 'Trainings' | t }}
+        <span class="badge rounded-pill text-bg-primary fs-6">{{ visible().length }}</span>
+      </h1>
+    </div>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="creating.set(true)">
+        <cbt-icon name="plus" [size]="16" /> {{ 'Create Training' | t }}
+      </button>
+    }
+  </header>
+
+  <div class="row g-2 align-items-center pb-3 border-bottom">
+    <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2">
+      <cbt-dropdown-select [options]="moduleOptions()" [(value)]="moduleFilter" [ariaLabel]="'All Modules' | t" block />
+    </div>
+    <div class="col col-md-6 col-xl-5 col-xxxl-4">
+      <div class="input-group">
+        <span class="input-group-text pe-0 border-end-0"><cbt-icon name="search" [size]="17" /></span>
+        <input
+          type="search"
+          class="form-control border-start-0"
+          [placeholder]="'Search Trainings' | t"
+          [attr.aria-label]="'Search Trainings' | t"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+    <div class="col-auto ms-auto">
+      <div class="btn-group gap-2" role="group" [attr.aria-label]="'Layout' | t">
+        <button type="button" class="btn btn-icon rounded" [class]="layout() === 'list' ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="layout() === 'list'" [attr.aria-label]="'List View' | t" (click)="layout.set('list')">
+          <cbt-icon name="list" [size]="18" />
+          <span class="cbt-tip cbt-tip-below">{{ 'List View' | t }}</span>
+        </button>
+        <button type="button" class="btn btn-icon rounded" [class]="layout() === 'grid' ? 'btn-primary' : 'btn-outline-secondary'" [attr.aria-pressed]="layout() === 'grid'" [attr.aria-label]="'Grid View' | t" (click)="layout.set('grid')">
+          <cbt-icon name="grid" [size]="18" />
+          <span class="cbt-tip cbt-tip-below">{{ 'Grid View' | t }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cbt-library-scroll flex-grow-1 min-h-0">
+    @if (trainings.isLoading()) {
+      <div class="cbt-empty">{{ 'Loading…' | t }}</div>
+    } @else {
+      <!-- Grid: 1 / 2 / 3 / 4 cards per row, 5 from 1920px (the root font scales on 4K / 8K). List: compact rows, one per line. -->
+      <div class="row" [class]="layout() === 'list' ? 'row-cols-1 g-2' : 'row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxxl-5 g-4'">
+        @for (training of visible(); track training.id) {
+          <div class="col">
+            <cbt-training-card
+              [training]="training"
+              [layout]="layout()"
+              [canEdit]="auth.canEditContent()"
+              [showStatus]="auth.isAdmin()"
+              (openMode)="open(training, $event)"
+              (edit)="edit(training)"
+            />
+          </div>
+        } @empty {
+          <div class="col-12"><div class="cbt-empty">{{ 'No Training Found' | t }}</div></div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (creating()) {
+    <cbt-training-dialog (closed)="creating.set(false)" (created)="created($event)" />
+  }
+</main>

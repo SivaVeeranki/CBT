@@ -1,0 +1,102 @@
+<nav class="cbt-rail" [attr.aria-label]="'IHI CBT'">
+  <div class="cbt-rail-group align-self-start">
+    <a routerLink="/" class="cbt-rail-logo" aria-label="IHI CBT">
+      <img src="images/ihi-logo-white.png" alt="IHI" width="46" height="18" />
+    </a>
+  </div>
+
+  <div class="cbt-rail-group align-self-center">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="btn cbt-rail-btn" [attr.aria-label]="'Trainings' | t">
+      <cbt-icon name="home" [size]="21" />
+      <span class="cbt-tip">{{ 'Trainings' | t }}</span>
+    </a>
+    @if (auth.isAdmin()) {
+      <a routerLink="/master-data" routerLinkActive="active" class="btn cbt-rail-btn" [attr.aria-label]="'Master Data' | t">
+        <cbt-icon name="grid" [size]="21" />
+        <span class="cbt-tip">{{ 'Master Data' | t }}</span>
+      </a>
+    }
+  </div>
+
+  <div class="cbt-rail-group align-self-end">
+    <!-- Accessibility: text size. -->
+    <div class="dropup position-relative">
+      <button
+        type="button"
+        class="btn cbt-rail-btn cbt-rail-text"
+        [class.show]="openMenu() === 'text'"
+        [attr.aria-label]="'Text Size' | t"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="openMenu() === 'text'"
+        (click)="toggleMenu('text')"
+      >
+        <cbt-icon name="text-size" [size]="20" />
+        @if (openMenu() !== 'text') {
+          <span class="cbt-tip">{{ 'Text Size' | t }}</span>
+        }
+      </button>
+
+      @if (openMenu() === 'text') {
+        <div class="dropdown-menu show cbt-rail-menu" role="menu" [attr.aria-label]="'Text Size' | t">
+          <h6 class="dropdown-header d-flex align-items-center justify-content-between gap-2">
+            {{ 'Text Size' | t }}
+            <span class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-secondary" [disabled]="!textSize.canDecrease()" [attr.aria-label]="'Smaller Text' | t" (click)="textSize.step(-1)">A−</button>
+              <button type="button" class="btn btn-outline-secondary" [disabled]="!textSize.canIncrease()" [attr.aria-label]="'Larger Text' | t" (click)="textSize.step(1)">A+</button>
+            </span>
+          </h6>
+          @for (option of textSizes; track option.value) {
+            <button
+              type="button"
+              role="menuitemradio"
+              class="dropdown-item d-flex align-items-center gap-2"
+              [class.active]="textSize.size() === option.value"
+              [attr.aria-checked]="textSize.size() === option.value"
+              (click)="textSize.set(option.value)"
+            >
+              <span class="cbt-text-sample" [style.font-size.rem]="option.scale">A</span>
+              <span class="flex-grow-1">{{ option.label | t }}</span>
+              <small class="text-body-secondary">{{ percent(option.scale) }}%</small>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <button type="button" class="btn cbt-rail-btn cbt-rail-lang" [attr.aria-label]="'Language' | t" (click)="i18n.toggle()">
+      <cbt-icon name="globe" [size]="19" />
+      <small>{{ i18n.isJapanese() ? 'JA' : 'EN' }}</small>
+      <span class="cbt-tip">{{ i18n.isJapanese() ? '日本語 → English' : 'English → 日本語' }}</span>
+    </button>
+
+    <div class="dropup position-relative">
+      <button
+        type="button"
+        class="btn cbt-rail-avatar rounded-circle"
+        [class.show]="openMenu() === 'profile'"
+        [attr.aria-label]="'Profile' | t"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="openMenu() === 'profile'"
+        (click)="toggleMenu('profile')"
+      >
+        {{ initials() }}
+      </button>
+
+      @if (openMenu() === 'profile') {
+        <div class="dropdown-menu show cbt-rail-menu" role="menu">
+          <div class="dropdown-header d-grid gap-1 pb-2">
+            <small class="text-body-secondary">{{ 'Signed in as' | t }}</small>
+            <b class="text-body fs-6">{{ auth.user()?.displayName }}</b>
+            <small class="text-body-secondary">{{ roleLabel() | t }}</small>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button type="button" role="menuitem" class="dropdown-item d-flex align-items-center gap-2 text-danger" (click)="logout()">
+            <cbt-icon name="logout" [size]="16" /> {{ 'Logout' | t }}
+          </button>
+          <div class="dropdown-divider"></div>
+          <span class="dropdown-item-text small text-body-secondary">{{ 'Version' | t }} {{ appVersion }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</nav>

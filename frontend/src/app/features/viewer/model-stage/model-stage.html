@@ -1,0 +1,27 @@
+<div class="cbt-stage">
+  <div #canvasHost class="cbt-stage-canvas"></div>
+
+  @if (loading()) {
+    <div class="cbt-stage-overlay" role="status">
+      <span class="spinner-border text-primary" aria-hidden="true"></span>
+      <strong>{{ 'Loading 3D Model…' | t }}</strong>
+      @if (progress() !== null) {
+        <small>{{ progress() }}%</small>
+      }
+    </div>
+  }
+
+  <div class="cbt-stage-notes d-flex flex-wrap align-items-center gap-2">
+    @if (failed()) {
+      <span class="badge bg-danger-subtle text-danger-emphasis" role="alert">{{ 'The 3D model could not be loaded.' | t }}</span>
+    }
+    @if (usingPlaceholder()) {
+      <span class="badge bg-primary-subtle text-primary-emphasis" [title]="'Prototype fan model shown until a GLB is uploaded.' | t">
+        {{ 'Sample Fan Module Model' | t }}
+      </span>
+    }
+    <span class="small text-body-secondary cbt-stage-hint">{{ 'Drag To Rotate · Scroll To Zoom · Shift-Drag To Pan' | t }}</span>
+  </div>
+
+  <ng-content />
+</div>

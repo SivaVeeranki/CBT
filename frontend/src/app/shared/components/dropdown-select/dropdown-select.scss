@@ -1,0 +1,45 @@
+@use 'functions' as *;
+
+// Bootstrap dropdown; only the toggle layout, the menu height and the
+// keyboard highlight are custom.
+.cbt-dropdown-toggle {
+  justify-content: space-between;
+  min-width: rem(150);
+  text-align: start;
+  font-weight: 600;
+
+  // Keep the caret visible when the toggle is opened (Bootstrap fills active buttons).
+  &.show {
+    --bs-btn-active-color: var(--bs-primary);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: var(--cbt-mid);
+    box-shadow: 0 0 0 0.25rem rgba(48, 120, 205, 0.12);
+  }
+
+  &.is-invalid {
+    --bs-btn-border-color: var(--bs-form-invalid-border-color);
+  }
+}
+
+.cbt-dropdown-menu {
+  top: calc(100% + #{rem(4)});
+  left: 0;
+  // At least as wide as the button; wider when an option needs it, as in the prototype.
+  min-width: max(100%, #{rem(220)});
+  max-width: min(#{rem(480)}, 92vw);
+  z-index: 1060; // Above an open modal or drawer.
+}
+
+.cbt-dropdown-list {
+  max-height: rem(320);
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &.focus:not(.active) {
+    background: var(--bs-dropdown-link-hover-bg);
+  }
+}

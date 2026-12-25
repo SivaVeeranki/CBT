@@ -1,0 +1,35 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,json,xml,config}]
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_sort_system_directives_first = true
+
+# ---------------------------------------------------------------------------
+# Analyzer tuning
+# ---------------------------------------------------------------------------
+# String.ToUpper() inside EF Core LINQ queries is translated to SQL Server UPPER();
+# the culture / StringComparison overloads the analyzers suggest cannot be
+# translated to SQL, so these rules only produce false positives here.
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1311.severity = none
+dotnet_diagnostic.CA1862.severity = none
+
+# Structured logging through ILogger extension methods is fine for the log
+# volume of this application; LoggerMessage source generation is optional.
+dotnet_diagnostic.CA1848.severity = suggestion
+dotnet_diagnostic.CA1873.severity = suggestion
+
+# Readability over micro-optimisation for private helpers.
+dotnet_diagnostic.CA1859.severity = suggestion

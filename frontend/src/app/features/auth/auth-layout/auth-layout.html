@@ -1,0 +1,20 @@
+<main class="container-fluid g-0">
+  <div class="row g-0 min-vh-100">
+    <section class="col-lg cbt-auth-hero" aria-hidden="true">
+      <img class="cbt-auth-logo" src="images/ihi-logo-white.png" alt="" width="88" height="34" />
+      <div class="cbt-auth-copy">
+        <div class="cbt-auth-eyebrow">{{ 'AERO ENGINE' | t }}</div>
+        <h1>{{ 'Computer Based' | t }}<br />{{ 'Training' | t }}</h1>
+      </div>
+    </section>
+
+    <section class="col-lg-5 col-xl-4 col-xxxl-3 bg-white position-relative d-flex align-items-center justify-content-center py-5 cbt-auth-panel">
+      <div class="btn-group btn-group-sm position-absolute top-0 end-0 m-4" role="group" [attr.aria-label]="'Language' | t">
+        <button type="button" class="btn btn-outline-primary" [class.active]="!i18n.isJapanese()" [attr.aria-pressed]="!i18n.isJapanese()" (click)="i18n.setLanguage('en')">English</button>
+        <button type="button" class="btn btn-outline-primary" [class.active]="i18n.isJapanese()" [attr.aria-pressed]="i18n.isJapanese()" (click)="i18n.setLanguage('ja')">日本語</button>
+      </div>
+
+      <router-outlet />
+    </section>
+  </div>
+</main>

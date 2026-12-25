@@ -1,0 +1,405 @@
+@use 'functions' as *;
+
+// Shared styles that Bootstrap has no class for, or small extensions of
+// Bootstrap components. Everything else in the templates is plain Bootstrap
+// (grid, card, btn, form-*, nav, list-group, table, badge, modal …).
+// Component-specific layout lives in each component's own stylesheet.
+
+// ---------------------------------------------------------------- Page frame
+// Full-height page whose content scrolls inside panels on desktop and as a
+// normal page on tablets and phones.
+.cbt-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: rem(22) rem(28) rem(20);
+  gap: rem(16);
+  overflow: hidden;
+  // "backwards", not "both": a transform left on the page after the animation
+  // would make it the containing block of fixed drawers and dialogs inside it.
+  animation: cbt-up 0.4s var(--cbt-ease) backwards;
+
+  @include down(lg) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: rem(16);
+  }
+}
+
+// Flex children that must be allowed to shrink so their content can scroll.
+.min-h-0 {
+  min-height: 0;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+// ---------------------------------------------------------------- Button extensions
+// Square icon-only button: <button class="btn btn-outline-secondary btn-icon">.
+.btn-icon {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: rem(36);
+  height: rem(36);
+
+  &.btn-sm {
+    width: rem(30);
+    height: rem(30);
+  }
+}
+
+// Neutral outlined button used for tools and secondary actions.
+.btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: #dbe4ef;
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--bs-primary-bg-subtle);
+  --bs-btn-hover-border-color: var(--bs-primary-border-subtle);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--bs-primary);
+  --bs-btn-active-border-color: var(--bs-primary);
+  --bs-btn-disabled-color: var(--bs-secondary-color);
+  --bs-btn-disabled-bg: #fff;
+  --bs-btn-disabled-border-color: #dbe4ef;
+}
+
+// Buttons always lay out icon and label in a row.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(7);
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------- Tooltip
+// CSS-only tooltip (Bootstrap's tooltip needs its JavaScript). Place inside a
+// positioned element: <button class="btn btn-icon">…<span class="cbt-tip">Label</span></button>
+.cbt-tip {
+  position: absolute;
+  z-index: 1080;
+  left: calc(100% + #{rem(12)});
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: rem(6) rem(10);
+  border-radius: var(--bs-border-radius-sm);
+  background: var(--cbt-navy);
+  color: #fff;
+  font-size: rem(12);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+
+  // Variant that opens below the element, aligned to its right edge.
+  &.cbt-tip-below {
+    left: auto;
+    right: 0;
+    top: calc(100% + #{rem(8)});
+    transform: translateY(-4px);
+  }
+
+  :hover > &,
+  :focus-visible > & {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  :hover > &.cbt-tip-below,
+  :focus-visible > &.cbt-tip-below {
+    transform: none;
+  }
+
+  // Touch screens have no hover; a hidden tip would only widen the page.
+  @include down(md) {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------- Number badge
+// Fixed-size step / part number, e.g. "07".
+.cbt-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: rem(30);
+  height: rem(30);
+  border-radius: var(--bs-border-radius-sm);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: rem(11.5);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  .active > & {
+    background: var(--bs-primary);
+    color: #fff;
+  }
+}
+
+// Uppercase small caption, e.g. table headers and field captions.
+.cbt-caption {
+  font-size: rem(11);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+// ---------------------------------------------------------------- App title
+.cbt-app-title {
+  font-size: rem(16);
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+  line-height: 1.3;
+
+  b {
+    font-size: rem(19);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--bs-primary);
+  }
+}
+
+// Empty state: a dashed box (Bootstrap has no dashed border utility).
+.cbt-empty {
+  padding: rem(40);
+  text-align: center;
+  color: var(--bs-secondary-color);
+  border: 1px dashed var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+// Disabled table rows are dimmed but their action buttons stay readable.
+.table tr.is-off > td:not(.cbt-actions) {
+  opacity: 0.55;
+}
+
+.table .cbt-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+// Sticky table header inside a scrolling card body.
+.table-sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+// ---------------------------------------------------------------- Rich content
+// Procedure documents authored in the rich-text editor (already sanitised by the API).
+.cbt-rich {
+  font-size: rem(14);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  h3 {
+    margin: rem(14) 0 rem(4);
+    font-size: rem(11.5);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cbt-mid);
+  }
+
+  p {
+    margin: 0 0 rem(8);
+  }
+
+  ul,
+  ol {
+    padding-left: rem(22);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--bs-border-radius);
+  }
+
+  // Tables written in the editor get Bootstrap's bordered table look.
+  table {
+    width: 100%;
+    margin: rem(10) 0;
+    border-collapse: collapse;
+    font-size: rem(13);
+  }
+
+  th,
+  td {
+    padding: rem(7) rem(10);
+    border: 1px solid var(--bs-border-color);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bs-tertiary-bg);
+    font-weight: 700;
+  }
+}
+
+// Procedure in the viewer: one block per step ("STEP 1", "STEP 2", …) with a
+// rule on the left and a divider between blocks. The blocks are created by
+// groupProcedureSteps(); the HTML is injected, so these styles are global.
+.cbt-procedure .cbt-proc-step {
+  padding: rem(12) 0 rem(12) rem(16);
+  border-left: 2px solid var(--cbt-line-strong);
+
+  & + .cbt-proc-step {
+    border-top: 1px solid var(--bs-border-color);
+  }
+
+  > h3:first-child {
+    margin-top: 0;
+    color: var(--bs-primary);
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// ---------------------------------------------------------------- 3D hotspot label
+// Created by ModelViewerEngine (outside Angular templates), so it is styled globally.
+.cbt-hotspot {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - #{rem(14)}));
+  max-width: rem(260);
+  padding: rem(6) rem(10);
+  border-radius: var(--bs-border-radius);
+  background: var(--cbt-navy);
+  color: #fff;
+  font-size: rem(12);
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px -10px rgba(11, 42, 91, 0.6);
+  pointer-events: none;
+
+  // Leader line and anchor dot pointing at the part.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: rem(10);
+    background: var(--cbt-navy);
+    transform: translateX(-50%);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + #{rem(10)});
+    width: rem(8);
+    height: rem(8);
+    border-radius: 50%;
+    background: var(--cbt-lime);
+    box-shadow: 0 0 0 3px rgba(11, 42, 91, 0.6);
+    transform: translate(-50%, -50%);
+  }
+}
+
+// ---------------------------------------------------------------- Option cards
+// Bootstrap cards used as large tabs (training modes, master data lists):
+// <button class="card cbt-option-card" [class.active]="…">.
+.cbt-option-card {
+  flex-direction: row;
+  align-items: center;
+  gap: rem(12);
+  width: 100%;
+  height: 100%;
+  padding: rem(14) rem(16);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--cbt-ease);
+
+  > i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: rem(40);
+    height: rem(40);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  // Bar along the bottom edge of the active card.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--bs-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--cbt-ease);
+  }
+
+  &:hover {
+    border-color: var(--cbt-line-strong);
+    transform: translateY(-1px);
+  }
+
+  &.active {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 3px rgba(30, 82, 166, 0.12);
+
+    > i {
+      background: var(--bs-primary);
+      color: #fff;
+    }
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Modal footer
+// The footer of <cbt-modal> is projected inside one wrapper element. Global so
+// it applies to markup owned by the component that uses the modal.
+[cbtModalFooter] {
+  display: contents;
+}
+
+// ---------------------------------------------------------------- Fill card
+// Card that takes the remaining page height and scrolls its body (tables).
+.cbt-fill-card {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+
+  @include down(lg) {
+    min-height: rem(400);
+  }
+}
+
+// Flex item that keeps its natural size in a column layout.
+.flex-none {
+  flex: none;
+}
