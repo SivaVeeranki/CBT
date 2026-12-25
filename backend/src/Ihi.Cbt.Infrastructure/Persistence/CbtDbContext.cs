@@ -7,14 +7,21 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace Ihi.Cbt.Infrastructure.Persistence;
 
 /// <summary>
-/// EF Core context over the SQL Server CBT schema. The schema itself is owned by
-/// the SQL scripts in /database (database-first); this context only maps it.
+/// EF Core context over the CBT schema, on SQL Server (default) or Oracle depending on the
+/// configured provider. The schema itself is owned by the SQL scripts in /database
+/// (database-first); this context only maps it.
 /// </summary>
-public sealed class CbtDbContext(DbContextOptions<CbtDbContext> options, ICurrentUser currentUser, TimeProvider clock)
+public sealed class CbtDbContext(
+    DbContextOptions<CbtDbContext> options,
+    ICurrentUser currentUser,
+    TimeProvider clock,
+    DatabaseOptions? databaseOptions = null)
     : DbContext(options), ICbtDbContext
 {
     /// <summary>SQL Server schema that holds the CBT_* tables and views.</summary>
     public const string CbtSchema = "CBT";
+
+    private readonly DatabaseOptions databaseSettings = databaseOptions ?? new DatabaseOptions();
 
     public DbSet<AppUser> Users => Set<AppUser>();
 
@@ -49,9 +56,30 @@ public sealed class CbtDbContext(DbContextOptions<CbtDbContext> options, ICurren
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema(CbtSchema);
+        var isOracle = Database.ProviderName?.Contains("Oracle", StringComparison.OrdinalIgnoreCase) == true;
+
+        if (isOracle)
+        {
+            if (databaseSettings.NormalizedOracleSchema is { } oracleSchema)
+            {
+                modelBuilder.HasDefaultSchema(oracleSchema);
+            }
+        }
+        else
+        {
+            modelBuilder.HasDefaultSchema(CbtSchema);
+        }
+
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CbtDbContext).Assembly);
-        SqlServerNamingConvention.Apply(modelBuilder);
+
+        if (isOracle)
+        {
+            OracleNamingConvention.Apply(modelBuilder);
+        }
+        else
+        {
+            SqlServerNamingConvention.Apply(modelBuilder);
+        }
     }
 
     /// <summary>Fills CREATED_* / UPDATED_* for every new or changed auditable row.</summary>

@@ -16,7 +16,7 @@ namespace Ihi.Cbt.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers SQL Server data access, storage and security services.</summary>
+    /// <summary>Registers data access (SQL Server or Oracle, per Database:Provider), storage and security services.</summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<StorageOptions>()
@@ -39,13 +39,33 @@ public static class DependencyInjection
 
         services.Configure<DemoUserOptions>(configuration.GetSection(DemoUserOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("CbtDatabase")
-                               ?? throw new InvalidOperationException("Connection string 'CbtDatabase' is missing.");
+        // Database:Provider switches between SQL Server (default) and Oracle.
+        var database = configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
+        if (database.Validate() is { } databaseError)
+        {
+            throw new InvalidOperationException(databaseError);
+        }
 
-        services.AddDbContext<CbtDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddSingleton(database);
+
+        var connectionString = configuration.GetConnectionString(database.ConnectionStringName)
+                               ?? throw new InvalidOperationException(
+                                   $"Connection string '{database.ConnectionStringName}' is missing (Database:Provider is '{database.Provider}').");
+
+        if (database.IsOracle)
+        {
+            services.AddDbContext<CbtDbContext>(options => options.UseOracle(
+                connectionString,
+                oracle => oracle.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion19)));
+            services.AddScoped<ITrainingWorkflow, OracleTrainingWorkflow>();
+        }
+        else
+        {
+            services.AddDbContext<CbtDbContext>(options => options.UseSqlServer(connectionString));
+            services.AddScoped<ITrainingWorkflow, SqlServerTrainingWorkflow>();
+        }
 
         services.AddScoped<ICbtDbContext>(provider => provider.GetRequiredService<CbtDbContext>());
-        services.AddScoped<ITrainingWorkflow, SqlServerTrainingWorkflow>();
         services.AddSingleton<IFileStorage, SharedFolderFileStorage>();
         services.AddSingleton<IHtmlContentSanitizer, HtmlContentSanitizer>();
         services.AddSingleton<ITokenService, JwtTokenService>();

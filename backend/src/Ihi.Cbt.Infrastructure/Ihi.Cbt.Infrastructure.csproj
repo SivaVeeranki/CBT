@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- SQL Server (EF Core), shared-folder storage, security services. -->
+  <!-- SQL Server (default) and Oracle (EF Core + ODP.NET Core), shared-folder storage, security services. -->
   <ItemGroup>
     <ProjectReference Include="..\Ihi.Cbt.Application\Ihi.Cbt.Application.csproj" />
   </ItemGroup>
@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Oracle.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />

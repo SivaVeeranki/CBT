@@ -19,7 +19,7 @@ dotnet_sort_system_directives_first = true
 # ---------------------------------------------------------------------------
 # Analyzer tuning
 # ---------------------------------------------------------------------------
-# String.ToUpper() inside EF Core LINQ queries is translated to SQL Server UPPER();
+# String.ToUpper() inside EF Core LINQ queries is translated to SQL Server / Oracle UPPER();
 # the culture / StringComparison overloads the analyzers suggest cannot be
 # translated to SQL, so these rules only produce false positives here.
 dotnet_diagnostic.CA1304.severity = none

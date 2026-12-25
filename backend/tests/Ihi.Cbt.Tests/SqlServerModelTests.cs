@@ -80,5 +80,5 @@ public sealed class SqlServerModelTests
     [InlineData("PartIdStepCount", "PART_ID_STEP_COUNT")]
     [InlineData("Id", "ID")]
     public void Property_names_become_upper_snake_case(string property, string column) =>
-        Assert.Equal(column, SqlServerNamingConvention.ToUpperSnakeCase(property));
+        Assert.Equal(column, ColumnNames.ToUpperSnakeCase(property));
 }

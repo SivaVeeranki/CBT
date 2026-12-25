@@ -1,5 +1,4 @@
-using System.Text;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Ihi.Cbt.Infrastructure.Persistence;
@@ -36,7 +35,7 @@ internal static class SqlServerNamingConvention
             {
                 if (property.GetColumnName() == property.Name)
                 {
-                    property.SetColumnName(ToUpperSnakeCase(property.Name));
+                    property.SetColumnName(ColumnNames.ToUpperSnakeCase(property.Name));
                 }
 
                 if (property.ClrType == typeof(DateTime))
@@ -57,23 +56,5 @@ internal static class SqlServerNamingConvention
                 }
             }
         }
-    }
-
-    /// <summary>Converts "PartIdStepCount" to "PART_ID_STEP_COUNT".</summary>
-    internal static string ToUpperSnakeCase(string name)
-    {
-        var builder = new StringBuilder(name.Length + 8);
-        for (var i = 0; i < name.Length; i++)
-        {
-            var current = name[i];
-            if (i > 0 && char.IsUpper(current) && (char.IsLower(name[i - 1]) || char.IsDigit(name[i - 1])))
-            {
-                builder.Append('_');
-            }
-
-            builder.Append(char.ToUpperInvariant(current));
-        }
-
-        return builder.ToString();
     }
 }
