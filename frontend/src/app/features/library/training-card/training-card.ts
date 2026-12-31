@@ -38,8 +38,10 @@ const MODE_ICONS: Record<TrainingMode, IconName> = {
 export class TrainingCard {
   readonly training = input.required<TrainingSummary>();
   readonly layout = input<'grid' | 'list'>('grid');
-  /** Shows the Edit Content button (managers and admins). */
+  /** Shows the edit button (managers and admins). */
   readonly canEdit = input(false);
+  /** Label of the edit button: "Edit Content" for managers, "Edit Training" for administrators (wireframe). */
+  readonly editLabel = input('Edit Content');
   /** Shows the engine, version and availability chips (administrators). */
   readonly showStatus = input(false);
 

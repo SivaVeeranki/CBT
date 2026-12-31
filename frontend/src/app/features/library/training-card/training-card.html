@@ -32,8 +32,8 @@
         }
       </div>
       @if (canEdit()) {
-        <button type="button" class="btn btn-sm btn-navy flex-none cbt-card-edit" [attr.aria-label]="'Edit Content' | t" (click)="edit.emit()">
-          <cbt-icon name="edit" [size]="14" [strokeWidth]="2" /><span class="d-none d-sm-inline">{{ 'Edit Content' | t }}</span>
+        <button type="button" class="btn btn-sm btn-navy flex-none cbt-card-edit" [attr.aria-label]="editLabel() | t" (click)="edit.emit()">
+          <cbt-icon name="edit" [size]="14" [strokeWidth]="2" /><span class="d-none d-sm-inline">{{ editLabel() | t }}</span>
         </button>
       }
     </div>
@@ -58,7 +58,7 @@
       </div>
       @if (canEdit()) {
         <button type="button" class="btn btn-sm btn-navy position-absolute top-0 end-0 m-2 cbt-card-edit" (click)="edit.emit()">
-          <cbt-icon name="edit" [size]="14" [strokeWidth]="2" /> {{ 'Edit Content' | t }}
+          <cbt-icon name="edit" [size]="14" [strokeWidth]="2" /> {{ editLabel() | t }}
         </button>
       }
     </div>

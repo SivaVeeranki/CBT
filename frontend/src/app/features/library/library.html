@@ -57,6 +57,7 @@
               [training]="training"
               [layout]="layout()"
               [canEdit]="auth.canEditContent()"
+              [editLabel]="auth.isAdmin() ? 'Edit Training' : 'Edit Content'"
               [showStatus]="auth.isAdmin()"
               (openMode)="open(training, $event)"
               (edit)="edit(training)"

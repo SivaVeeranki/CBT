@@ -25,6 +25,7 @@ export const JA: Readonly<Record<string, string>> = {
   'Complete Training': 'トレーニング完了',
   'Create Training': 'トレーニング作成',
   'Edit Content': '内容編集',
+  'Edit Training': 'トレーニング編集',
   Publish: '公開',
   Save: '保存',
   Cancel: 'キャンセル',
