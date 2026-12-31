@@ -39,6 +39,8 @@ internal sealed class TrainingStepConfiguration : IEntityTypeConfiguration<Train
         builder.Property(s => s.ProcedureHtml);
         builder.Property(s => s.Annotation).HasMaxLength(500);
         builder.Property(s => s.ModelNodeName).HasMaxLength(200);
+        // CBT_TRAINING_STEP.SEQUENCE_NO is INT on SQL Server; keep it int (see SqlServerNamingConvention).
+        builder.Property(s => s.SequenceNo).HasConversion(new ValueConverter<int, int>(v => v, v => v));
 
         builder.HasOne(s => s.Part).WithMany().HasForeignKey(s => s.PartId);
         builder.HasOne(s => s.ModelAsset).WithMany().HasForeignKey(s => s.ModelAssetId);
@@ -55,6 +57,8 @@ internal sealed class StepAttachmentConfiguration : IEntityTypeConfiguration<Ste
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).HasColumnName("ATTACHMENT_ID");
         builder.Property(a => a.Title).HasMaxLength(200).IsRequired();
+        // CBT_STEP_ATTACHMENT.SORT_ORDER is INT on SQL Server; keep it int (see SqlServerNamingConvention).
+        builder.Property(a => a.SortOrder).HasConversion(new ValueConverter<int, int>(v => v, v => v));
         builder.HasOne(a => a.Asset).WithMany().HasForeignKey(a => a.AssetId);
         builder.ConfigureAudit();
     }
