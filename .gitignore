@@ -20,4 +20,5 @@ Thumbs.db
 
 # Runtime data written by the API (uploaded files, outgoing mail)
 storage/
+!backend/src/Ihi.Cbt.Infrastructure/Storage/
 mail/
