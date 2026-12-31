@@ -104,9 +104,159 @@
 
 // ------------------------------------------------------------ panel
 // The panel itself does not animate; only the routed form fades in.
+// Colours follow the prototype's light theme; the dark values apply when the
+// light / dark toggle is on.
 .cbt-auth-panel {
+  --cbt-auth-surface: #ffffff;
+  --cbt-auth-chip: #f2f6fb;
+  --cbt-auth-line: #e2e9f2;
+  --cbt-auth-text: #0f2442;
+  --cbt-auth-muted: #5f7391;
+  --cbt-auth-accent: #1e52a6;
+  --cbt-auth-accent-hover: #18468f;
+  --cbt-auth-focus: #3078cd;
+
   z-index: 2;
+  width: 100%;
+  padding: rem(45);
+  background-color: var(--cbt-auth-surface);
+  color: var(--cbt-auth-text);
   box-shadow: -30px 0 80px -30px rgba(5, 21, 48, 0.7);
+
+  // Fixed 460px column beside the photo, as in the prototype.
+  @include up(lg) {
+    flex: 0 0 rem(460);
+    width: rem(460);
+  }
+
+  @include down(lg) {
+    padding: rem(30) rem(20);
+  }
+}
+
+:host([data-bs-theme='dark']) .cbt-auth-panel {
+  --cbt-auth-surface: #112440;
+  --cbt-auth-chip: #16304f;
+  --cbt-auth-line: #1f3757;
+  --cbt-auth-text: #e8eff9;
+  --cbt-auth-muted: #97aac6;
+  --cbt-auth-focus: #3078cd;
+}
+
+// Language dropdown and light / dark toggle, top right of the panel.
+.cbt-auth-settings {
+  position: absolute;
+  top: rem(24);
+  right: rem(24);
+  z-index: 4;
+  gap: rem(6);
+}
+
+.cbt-language-dd {
+  position: relative;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: rem(10);
+    height: rem(36);
+    padding: 0 rem(12);
+    border: 1px solid var(--cbt-auth-line);
+    border-radius: rem(10);
+    background: var(--cbt-auth-surface);
+    color: var(--cbt-auth-text);
+    font-size: rem(12);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Small chevron, as in the prototype's language select.
+    &::after {
+      content: '';
+      width: rem(6);
+      height: rem(6);
+      margin-top: rem(-3);
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] summary {
+    border-color: var(--bs-primary);
+  }
+}
+
+.cbt-language-options {
+  position: absolute;
+  top: calc(100% + #{rem(6)});
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: rem(2);
+  min-width: rem(150);
+  padding: rem(4);
+  border: 1px solid var(--cbt-auth-line);
+  border-radius: rem(12);
+  background: var(--cbt-auth-surface);
+  box-shadow: 0 12px 30px -12px rgba(5, 21, 48, 0.35);
+
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: rem(8) rem(10);
+    border: 0;
+    border-radius: rem(8);
+    background: transparent;
+    color: var(--cbt-auth-text);
+    font-size: rem(12);
+    text-align: left;
+
+    &:hover {
+      background: var(--cbt-auth-chip);
+    }
+
+    &.selected {
+      color: var(--bs-primary);
+      font-weight: 700;
+    }
+  }
+}
+
+.cbt-theme-btn {
+  display: grid;
+  place-items: center;
+  width: rem(36);
+  height: rem(36);
+  padding: 0;
+  border: 1px solid var(--cbt-auth-line);
+  border-radius: rem(10);
+  background: var(--cbt-auth-surface);
+  color: var(--cbt-auth-text);
+  font-size: rem(14);
+  font-weight: 500;
+  line-height: 1;
+
+  &:hover {
+    border-color: var(--bs-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
 }
 
 // ------------------------------------------------------------ forms
@@ -122,7 +272,7 @@
   }
 
   .cbt-auth-form {
-    width: min(#{rem(380)}, 84%);
+    width: min(#{rem(360)}, 84%);
     animation: cbt-fade 0.6s 0.1s var(--cbt-ease) both;
 
     > h1::after {
@@ -139,8 +289,55 @@
       margin-inline: auto;
     }
 
-    .form-control:not(:focus) {
-      background-color: var(--bs-tertiary-bg);
+    // Heading: 30px bold, 27px before the first field.
+    > h1 {
+      margin: 0 0 rem(27);
+      color: var(--cbt-auth-text);
+      font-size: rem(30);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .form-label {
+      margin-bottom: rem(5);
+      color: var(--cbt-auth-muted);
+      font-size: rem(12.5);
+      font-weight: 600;
+    }
+
+    // Fields: 46px tall, 8px radius, light fill that turns white on focus.
+    .form-control {
+      height: rem(46);
+      padding: rem(12) rem(17);
+      border: 1px solid var(--cbt-auth-line);
+      border-radius: rem(8);
+      background-color: var(--cbt-auth-chip);
+      color: var(--cbt-auth-text);
+      font-size: rem(14);
+      font-weight: 600;
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--bs-form-invalid-border-color);
+    }
+
+    .form-control:focus {
+      background-color: var(--cbt-auth-surface);
+      border-color: var(--cbt-auth-focus);
+      box-shadow: 0 0 0 rem(4) rgba(48, 120, 205, 0.12);
+      outline: 0;
+    }
+
+    .cbt-auth-field {
+      margin-bottom: rem(16);
+    }
+
+    .cbt-auth-copyright {
+      margin: rem(25) 0 0;
+      color: var(--cbt-auth-muted);
+      font-size: rem(12);
+      line-height: 1.5;
     }
   }
 
@@ -166,7 +363,19 @@
   .cbt-auth-submit {
     position: relative;
     overflow: hidden;
+    height: rem(48);
+    margin-top: rem(7);
+    padding: rem(8) rem(14);
+    border: 0;
+    border-radius: rem(8);
+    background-color: var(--cbt-auth-accent);
+    box-shadow: 0 6px 16px -8px rgba(30, 82, 166, 0.7);
+    font-size: rem(14.5);
     font-weight: 700;
+
+    &:hover:not(:disabled) {
+      background-color: var(--cbt-auth-accent-hover);
+    }
 
     &::after {
       content: '';

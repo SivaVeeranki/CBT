@@ -14,6 +14,9 @@ public sealed class OracleModelTests
 {
     private static string GenerateExpectedDdl(DatabaseOptions? databaseOptions = null)
     {
+        // Oracle with no schema (tables unqualified) unless a test passes its own settings.
+        databaseOptions ??= new DatabaseOptions { Provider = DatabaseOptions.Oracle };
+
         // EF caches the model per context type and provider. The schema comes from the settings
         // (fixed per process in production), so these tests must not share a cached model.
         var options = new DbContextOptionsBuilder<CbtDbContext>()
@@ -79,7 +82,7 @@ public sealed class OracleModelTests
     [Fact]
     public void Configured_schema_prefixes_every_table_in_upper_case()
     {
-        var ddl = GenerateExpectedDdl(new DatabaseOptions { Provider = DatabaseOptions.Oracle, OracleSchema = "cbt" });
+        var ddl = GenerateExpectedDdl(new DatabaseOptions { Provider = DatabaseOptions.Oracle, Schema = "cbt" });
 
         Assert.Contains("CREATE TABLE \"CBT\".\"CBT_USER\"", ddl, StringComparison.Ordinal);
     }

@@ -38,7 +38,7 @@ public sealed class SqlServerModelTests
     {
         var ddl = GenerateExpectedDdl();
 
-        var start = ddl.IndexOf($"CREATE TABLE [{CbtDbContext.CbtSchema}].[{table}]", StringComparison.Ordinal);
+        var start = ddl.IndexOf($"CREATE TABLE [{DatabaseOptions.DefaultSqlServerSchema}].[{table}]", StringComparison.Ordinal);
         Assert.True(start >= 0, $"Table {table} is not mapped.");
         var end = ddl.IndexOf(";", start, StringComparison.Ordinal);
         var tableDdl = ddl[start..end];

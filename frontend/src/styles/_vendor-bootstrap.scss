@@ -19,7 +19,8 @@
 @use 'functions' as f;
 
 // ---------------------------------------------------------------- Options
-$enable-dark-mode: false;
+// Dark variants are emitted for [data-bs-theme=dark]; only the sign-in pages use it.
+$enable-dark-mode: true;
 $enable-shadows: false;
 $enable-negative-margins: true;
 $enable-smooth-scroll: false;

@@ -20,7 +20,7 @@ internal sealed class OracleTrainingWorkflow(CbtDbContext db, ICurrentUser curre
     private const int ErrorBusinessRule = 20010;
 
     // The package lives in the configured schema (already validated as a plain identifier).
-    private readonly string package = databaseOptions.NormalizedOracleSchema is { } schema
+    private readonly string package = databaseOptions.EffectiveSchema is { } schema
         ? $"{schema}.CBT_TRAINING_PKG"
         : "CBT_TRAINING_PKG";
 

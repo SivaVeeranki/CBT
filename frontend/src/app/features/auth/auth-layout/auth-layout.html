@@ -8,10 +8,32 @@
       </div>
     </section>
 
-    <section class="col-lg-5 col-xl-4 col-xxxl-3 bg-white position-relative d-flex align-items-center justify-content-center py-5 cbt-auth-panel">
-      <div class="btn-group btn-group-sm position-absolute top-0 end-0 m-4" role="group" [attr.aria-label]="'Language' | t">
-        <button type="button" class="btn btn-outline-primary" [class.active]="!i18n.isJapanese()" [attr.aria-pressed]="!i18n.isJapanese()" (click)="i18n.setLanguage('en')">English</button>
-        <button type="button" class="btn btn-outline-primary" [class.active]="i18n.isJapanese()" [attr.aria-pressed]="i18n.isJapanese()" (click)="i18n.setLanguage('ja')">日本語</button>
+    <section class="position-relative d-flex align-items-center justify-content-center cbt-auth-panel">
+      <div class="cbt-auth-settings d-flex align-items-center">
+        <details #languageMenu class="cbt-language-dd">
+          <summary [attr.aria-label]="'Language' | t" [attr.title]="'Language' | t">
+            {{ i18n.isJapanese() ? '日本語' : 'English' }}
+          </summary>
+          <div class="cbt-language-options" role="group" [attr.aria-label]="'Language' | t">
+            <button type="button" [class.selected]="!i18n.isJapanese()" [attr.aria-pressed]="!i18n.isJapanese()" (click)="chooseLanguage('en')">
+              English{{ !i18n.isJapanese() ? ' ✓' : '' }}
+            </button>
+            <button type="button" [class.selected]="i18n.isJapanese()" [attr.aria-pressed]="i18n.isJapanese()" (click)="chooseLanguage('ja')">
+              日本語{{ i18n.isJapanese() ? ' ✓' : '' }}
+            </button>
+          </div>
+        </details>
+
+        <button
+          type="button"
+          class="cbt-theme-btn"
+          [attr.aria-label]="'Light / Dark Mode' | t"
+          [attr.title]="'Light / Dark Mode' | t"
+          [attr.aria-pressed]="theme.isDark()"
+          (click)="theme.toggle()"
+        >
+          ◐
+        </button>
       </div>
 
       <router-outlet />

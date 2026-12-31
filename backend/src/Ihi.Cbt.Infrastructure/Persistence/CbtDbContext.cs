@@ -18,9 +18,6 @@ public sealed class CbtDbContext(
     DatabaseOptions? databaseOptions = null)
     : DbContext(options), ICbtDbContext
 {
-    /// <summary>SQL Server schema that holds the CBT_* tables and views.</summary>
-    public const string CbtSchema = "CBT";
-
     private readonly DatabaseOptions databaseSettings = databaseOptions ?? new DatabaseOptions();
 
     public DbSet<AppUser> Users => Set<AppUser>();
@@ -58,16 +55,9 @@ public sealed class CbtDbContext(
     {
         var isOracle = Database.ProviderName?.Contains("Oracle", StringComparison.OrdinalIgnoreCase) == true;
 
-        if (isOracle)
+        if (databaseSettings.EffectiveSchema is { } schema)
         {
-            if (databaseSettings.NormalizedOracleSchema is { } oracleSchema)
-            {
-                modelBuilder.HasDefaultSchema(oracleSchema);
-            }
-        }
-        else
-        {
-            modelBuilder.HasDefaultSchema(CbtSchema);
+            modelBuilder.HasDefaultSchema(schema);
         }
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CbtDbContext).Assembly);

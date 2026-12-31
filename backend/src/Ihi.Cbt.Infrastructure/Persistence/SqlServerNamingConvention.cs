@@ -46,6 +46,10 @@ internal static class SqlServerNamingConvention
                 {
                     property.SetValueConverter(NullableUtcConverter);
                 }
+                else if (property.GetValueConverter() is not null)
+                {
+                    // Explicit converters from the entity configurations win.
+                }
                 else if (property.ClrType == typeof(int))
                 {
                     property.SetValueConverter(IntAsLongConverter);

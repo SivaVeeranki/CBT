@@ -250,4 +250,5 @@ export const JA: Readonly<Record<string, string>> = {
   'Passwords do not match.': 'パスワードが一致しません。',
   'Reset Password': 'パスワードを再設定',
   'Your password has been changed. Sign in with your new password.': 'パスワードを変更しました。新しいパスワードでログインしてください。',
+  'Light / Dark Mode': 'ライト / ダークモード',
 };

@@ -1,6 +1,7 @@
 using Ihi.Cbt.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Ihi.Cbt.Infrastructure.Persistence.Configurations;
 
@@ -93,5 +94,15 @@ internal sealed class TrainingSummaryViewConfiguration : IEntityTypeConfiguratio
     {
         builder.ToView("CBT_TRAINING_SUMMARY_V");
         builder.HasNoKey();
+
+        // COUNT(...) returns INT on SQL Server, while the table id columns are BIGINT. The
+        // shared int-to-long convention would read these counts as Int64 and fail, so they
+        // keep an explicit (identity) converter, which the convention leaves alone.
+        IntAsIs(builder.Property(v => v.PartIdStepCount));
+        IntAsIs(builder.Property(v => v.AssemblyStepCount));
+        IntAsIs(builder.Property(v => v.DisassemblyStepCount));
     }
+
+    private static void IntAsIs(PropertyBuilder<int> property) =>
+        property.HasConversion(new ValueConverter<int, int>(v => v, v => v));
 }

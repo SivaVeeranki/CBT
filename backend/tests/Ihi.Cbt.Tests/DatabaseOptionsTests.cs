@@ -44,7 +44,17 @@ public sealed class DatabaseOptionsTests
     [InlineData("  ", null)]
     public void Oracle_schema_is_normalized_to_upper_case(string? configured, string? expected)
     {
-        Assert.Equal(expected, new DatabaseOptions { Provider = "Oracle", OracleSchema = configured }.NormalizedOracleSchema);
+        Assert.Equal(expected, new DatabaseOptions { Provider = "Oracle", Schema = configured }.EffectiveSchema);
+    }
+
+    [Theory]
+    [InlineData(null, "CBT")]
+    [InlineData("  ", "CBT")]
+    [InlineData("cbt", "cbt")]
+    [InlineData("Reporting", "Reporting")]
+    public void Sql_server_schema_defaults_to_cbt_and_keeps_its_case(string? configured, string expected)
+    {
+        Assert.Equal(expected, new DatabaseOptions { Provider = "SqlServer", Schema = configured }.EffectiveSchema);
     }
 
     [Theory]
@@ -53,6 +63,7 @@ public sealed class DatabaseOptionsTests
     [InlineData("a.b")]
     public void Unsafe_schema_names_are_rejected(string schema)
     {
-        Assert.NotNull(new DatabaseOptions { Provider = "Oracle", OracleSchema = schema }.Validate());
+        Assert.NotNull(new DatabaseOptions { Provider = "Oracle", Schema = schema }.Validate());
+        Assert.NotNull(new DatabaseOptions { Provider = "SqlServer", Schema = schema }.Validate());
     }
 }
