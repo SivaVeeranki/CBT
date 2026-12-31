@@ -157,7 +157,6 @@
         [mode]="selectedMode()"
         [step]="state.step"
         [draft]="state.draft"
-        [restoredDirty]="state.draft !== null"
         (closed)="closeEditor()"
         (saved)="onSaved($event)"
         (previewRequested)="previewDraft($event)"

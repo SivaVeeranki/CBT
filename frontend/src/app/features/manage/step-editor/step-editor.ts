@@ -76,6 +76,29 @@ function maxLines(limit: number) {
 }
 
 /**
+ * The content of a step as the editor saves it, normalised so that a draft
+ * from the preview and the saved step compare equal when nothing changed.
+ * `null` is an empty new step.
+ */
+function contentKey(step: TrainingStep | null): string {
+  const text = (value: string | null | undefined) => value?.trim() ?? '';
+  const partName = text(step?.partName);
+  return JSON.stringify({
+    partId: step?.partId ?? null,
+    // The preview shows an empty name as a dash; it is not a real name.
+    partName: partName === '—' ? '' : partName,
+    description: text(step?.description),
+    partLocation: text(step?.partLocation),
+    procedureHtml: text(step?.procedureHtml),
+    annotation: text(step?.annotation),
+    modelNodeName: text(step?.modelNodeName),
+    modelAssetId: step?.modelAsset?.id ?? null,
+    // Unsaved attachments have ids <= 0 in the draft; saved ones are positive.
+    attachments: (step?.attachments ?? []).map((a) => [a.id > 0 ? a.id : null, a.assetId, text(a.title)]),
+  });
+}
+
+/**
  * "Edit Content" side drawer for one step, laid out as in the prototype:
  * mode badge, part name, then either the part description and location
  * (Part Identification) or one step-by-step procedure document (Assembly /
@@ -110,8 +133,6 @@ export class StepEditor implements OnInit {
   readonly step = input<TrainingStep | null>(null);
   /** Unsaved values to restore (coming back from the preview). */
   readonly draft = input<TrainingStep | null>(null);
-  /** The draft differs from the saved step even though the form starts clean. */
-  readonly restoredDirty = input(false);
 
   readonly closed = output<void>();
   readonly saved = output<StepSaved>();
@@ -183,7 +204,9 @@ export class StepEditor implements OnInit {
         this.form.controls.partName.setValue(part.name);
       }
     });
-    if (this.restoredDirty()) {
+    // A draft from the preview is unsaved work only if its content differs from the saved step.
+    const draft = this.draft();
+    if (draft && contentKey(draft) !== contentKey(this.step())) {
       this.form.markAsDirty();
     }
     // Part, annotation and 3D settings are fixed by the administrator.
