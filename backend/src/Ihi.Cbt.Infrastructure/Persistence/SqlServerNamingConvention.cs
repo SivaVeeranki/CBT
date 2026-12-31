@@ -28,6 +28,12 @@ internal static class SqlServerNamingConvention
     private static readonly ValueConverter<int?, long?> NullableIntAsLongConverter =
         new(v => v, v => v.HasValue ? checked((int)v.Value) : null);
 
+    // The live CBT_ASSET.SIZE_BYTES column is INT (the Oracle DDL uses NUMBER(19)). Reading it as
+    // Int64 fails with "Unable to cast Int32 to Int64", so this column is stored as int. Models
+    // are capped at a few hundred MB, so the value always fits; checked() fails loudly otherwise.
+    private static readonly ValueConverter<long, int> LongAsIntConverter =
+        new(v => checked((int)v), v => v);
+
     public static void Apply(ModelBuilder modelBuilder)
     {
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
@@ -58,6 +64,10 @@ internal static class SqlServerNamingConvention
                 else if (property.ClrType == typeof(int?))
                 {
                     property.SetValueConverter(NullableIntAsLongConverter);
+                }
+                else if (property.ClrType == typeof(long) && property.DeclaringType.ClrType == typeof(Asset) && property.Name == nameof(Asset.SizeBytes))
+                {
+                    property.SetValueConverter(LongAsIntConverter);
                 }
             }
         }
