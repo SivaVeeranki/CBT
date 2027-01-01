@@ -105,6 +105,7 @@
             [state]="store.sceneState()"
             [sectionView]="store.sectionView()"
             [engineView]="store.engineView()"
+            [engineSpeed]="store.engineSpeed()"
             (partPicked)="store.selectByKey($event)"
           >
             @if (store.engineView()) {
@@ -133,6 +134,17 @@
                   <cbt-icon name="replay" [size]="16" /> {{ 'Replay' | t }}
                 </button>
                 @if (store.canAssembleToEngine()) {
+                  <select
+                    class="form-select form-select-sm w-auto shadow-sm"
+                    [attr.aria-label]="'Animation Speed' | t"
+                    [attr.title]="'Animation Speed' | t"
+                    [value]="store.engineSpeed()"
+                    (change)="store.setEngineSpeed($any($event.target).value)"
+                  >
+                    <option value="1">1x</option>
+                    <option value="2">2x</option>
+                    <option value="3">3x</option>
+                  </select>
                   <button
                     type="button"
                     class="btn shadow-sm cbt-engine-btn"

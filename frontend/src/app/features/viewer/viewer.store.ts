@@ -44,6 +44,8 @@ export class ViewerStore {
   readonly sectionView = signal(false);
   /** Finished module shown mounted onto the core engine. */
   readonly engineView = signal(false);
+  /** Playback speed of "Assemble To Engine": 1 (default), 2 or 3. */
+  readonly engineSpeed = signal(1);
   readonly infoHidden = signal(false);
   readonly infoTab = signal<InfoTab>('info');
   readonly completions = signal<Completion[]>([]);
@@ -163,6 +165,11 @@ export class ViewerStore {
 
   toggleSectionView(): void {
     this.sectionView.update((value) => !value);
+  }
+
+  /** Sets the playback speed of "Assemble To Engine" from the dropdown. */
+  setEngineSpeed(value: number | string): void {
+    this.engineSpeed.set(Number(value));
   }
 
   /** Mounts the finished module onto the engine, or returns to the module alone. */

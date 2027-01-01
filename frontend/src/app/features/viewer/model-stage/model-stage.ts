@@ -53,6 +53,8 @@ export class ModelStage {
   readonly sectionView = input(false);
   /** The finished module mounted onto the core engine ("Assemble To Engine"). */
   readonly engineView = input(false);
+  /** Playback speed of "Assemble To Engine" (1 or 2). */
+  readonly engineSpeed = input(1);
 
   readonly partPicked = output<string>();
 
@@ -107,6 +109,15 @@ export class ModelStage {
       const enabled = this.sectionView();
       if (engine) {
         this.zone.runOutsideAngular(() => engine.setSectionView(enabled));
+      }
+    });
+
+    // The speed applies to the next mounting (set before the effect below can start it).
+    effect(() => {
+      const engine = this.engine();
+      const speed = this.engineSpeed();
+      if (engine) {
+        this.zone.runOutsideAngular(() => engine.setEngineSpeed(speed));
       }
     });
 
