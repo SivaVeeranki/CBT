@@ -98,6 +98,7 @@ export class ViewerStore {
     parts: this.steps().map<ScenePart>((step) => ({
       key: String(step.id),
       nodeName: nodeNameOf(step),
+      partName: step.partName,
       annotation: step.annotation,
     })),
     selectedKey: this.step() ? String(this.step()!.id) : null,
@@ -109,9 +110,9 @@ export class ViewerStore {
     return new Set(this.completions().filter((c) => c.trainingVersion === version).map((c) => c.mode));
   });
 
-  /** "Assemble To Engine" is offered at the end of the assembly procedure. */
+  /** "Assemble To Engine" (and its speed dropdown) is offered on assembly steps after the first; each plays its own step's model. */
   readonly canAssembleToEngine = computed(
-    () => this.mode() === 'Assembly' && this.steps().length > 0 && this.isLast(),
+    () => this.mode() === 'Assembly' && this.step() !== null && this.index() > 0,
   );
 
   /** Engineers finish a mode from its last step (not while previewing). */

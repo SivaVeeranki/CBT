@@ -45,8 +45,10 @@ const CLICK_TOLERANCE_PX = 4;
 const ENGINE_ANIMATION_MS = 2000;
 /** Share of that animation used to fade the engine in before the module moves. */
 const ENGINE_FADE_SHARE = 0.3;
-/** Time each repeated part (e.g. one fan blade) takes to fit, one after another, at BASE_SPEED. */
-const BLADE_FIT_MS = 450;
+/** Time each piece (e.g. one fan blade) takes to fit, one after another, at BASE_SPEED. */
+const PART_FIT_MS = 450;
+/** Travel time for a lone moving piece (at 1x speed). */
+const SINGLE_PART_FIT_MS = 2000;
 /** The speed the timings above were tuned for. At speed s an animation takes BASE_SPEED / s of that time. */
 const BASE_SPEED = 3;
 /** Pause after "Assemble To Engine" before the animation starts, so the user can rotate and zoom first. */
@@ -94,7 +96,7 @@ interface EngineView {
 }
 
 /** Repeated parts fitted one after another in "Assemble To Engine", each from the explode-axis side. */
-interface BladeFit {
+interface PartFit {
   startedAt: number;
   /** How far (in model units) each part starts from its home, on the explode-axis side. */
   distance: number;
@@ -142,9 +144,9 @@ export class ModelViewerEngine {
   private state: SceneState | null = null;
   private animation: Animation | null = null;
   private engineView: EngineView | null = null;
-  /** Parts that share a name (the fan blades); they fit one by one in "Assemble To Engine". */
-  private repeatedParts: Object3D[] = [];
-  private bladeFit: BladeFit | null = null;
+  /** Pieces the selected step fits onto the engine, one after another (see partsToFit). */
+  private movers: Object3D[] = [];
+  private partFit: PartFit | null = null;
   /** Playback speed of "Assemble To Engine" (1, 2 or 3; see BASE_SPEED). */
   private engineSpeed = 1;
   private sectionEnabled = false;
@@ -208,7 +210,6 @@ export class ModelViewerEngine {
     prepareMaterials(model);
     addSectionCaps(model);
     this.indexNodes(model);
-    this.repeatedParts = repeatedPartNodes(model);
 
     const box = new Box3().setFromObject(model);
     box.getBoundingSphere(this.bounds);
@@ -262,7 +263,7 @@ export class ModelViewerEngine {
     if (!this.model) {
       return;
     }
-    this.cancelBladeFit(); // A replay starts the fit again from the assembled positions.
+    this.cancelPartFit(); // A replay starts the fit again from the assembled positions.
     if (!enabled) {
       if (this.engineView) {
         this.modelRoot.remove(this.engineView.context);
@@ -275,6 +276,9 @@ export class ModelViewerEngine {
       return;
     }
 
+    if (enabled) {
+      this.movers = this.partsToFit();
+    }
     if (!this.engineView) {
       this.engineView = this.createEngineView();
       this.applyClipping(this.engineView.context); // The section view cuts the engine as well.
@@ -284,12 +288,12 @@ export class ModelViewerEngine {
     if (animate) {
       const now = performance.now();
       const scale = BASE_SPEED / this.engineSpeed;
-      // Wait a moment first so the user can rotate and zoom; then the repeated parts fit
-      // (hub stays put) and the module mounts onto the engine.
+      // Wait a moment first so the user can rotate and zoom; then the selected step's pieces fit
+      // (everything else stays put) and the module mounts onto the engine.
       const start = now + ENGINE_START_DELAY_MS;
       this.engineView.durationMs = ENGINE_ANIMATION_MS * scale;
-      this.engineView.startedAt = start + this.startBladeFit(start, scale);
-      this.stepBladeFit(now);
+      this.engineView.startedAt = start + this.startPartFit(start, scale);
+      this.stepPartFit(now);
       this.stepEngineAnimation(now);
     } else {
       this.engineView.startedAt = null;
@@ -457,7 +461,7 @@ export class ModelViewerEngine {
       return false;
     }
     if (now < view.startedAt) {
-      // Still waiting (start delay or repeated parts fitting): the module sits at its start
+      // Still waiting (start delay or pieces fitting): the module sits at its start
       // position and the engine stays hidden.
       this.model.position.copy(view.from);
       setEngineContextFade(view.context, 0);
@@ -497,11 +501,11 @@ export class ModelViewerEngine {
     const bounds = box.getBoundingSphere(new Sphere());
 
     // Start in front of the engine, one module length away along the assembly axis.
-    // With repeated parts (the fan blades) the module was already assembled in place: it does not slide.
+    // With pieces to fit, the rest of the module is already assembled in place: it does not slide.
     const worldAxis = axis.clone().transformDirection(model.matrixWorld);
     const length = new Box3().setFromObject(model).getSize(new Vector3()).dot(abs(worldAxis));
     const from =
-      this.repeatedParts.length > 0
+      this.movers.length > 0
         ? this.modelHome.clone()
         : this.modelHome.clone().addScaledVector(worldAxis, Math.max(length, 1e-3) * 1.1);
 
@@ -513,41 +517,73 @@ export class ModelViewerEngine {
     return { context, from, bounds, direction, startedAt: null, durationMs: ENGINE_ANIMATION_MS };
   }
 
-  // ------------------------------------------------------------------ repeated parts
+  // ------------------------------------------------------------------ engine assembly pieces
+
+  /** The pieces the selected (last) step fits onto the engine: nodes named after its part, or its node. */
+  private partsToFit(): Object3D[] {
+    const state = this.state;
+    const part = state?.parts.find((p) => p.key === state.selectedKey);
+    const model = this.model;
+    if (!part || !model) {
+      return [];
+    }
+    const wanted = normalizeName(part.partName);
+    const named: Object3D[] = [];
+    model.traverse((child) => {
+      // The loader numbers repeated names ("4FAN_BLADE_1"); normalizeName ignores the separators.
+      const key = normalizeName(child.name.replace(/_\d+$/, ''));
+      if (child !== model && !(child instanceof Mesh) && wanted && key.includes(wanted)) {
+        named.push(child);
+      }
+    });
+    if (named.length > 0) {
+      return named;
+    }
+    const node = this.findNode(part.nodeName);
+    return node && node !== model ? [node] : [];
+  }
 
   /**
-   * Prepares fitting the repeated parts, one after another, starting at `start`.
+   * Prepares fitting the pieces, one after another, starting at `start`.
    * Returns how long that takes (0 if there are none).
    */
-  private startBladeFit(start: number, scale: number): number {
-    if (this.repeatedParts.length === 0 || !this.model) {
+  private startPartFit(start: number, scale: number): number {
+    if (this.movers.length === 0 || !this.model) {
       return 0;
     }
     // Start beyond the module's full extent along the axis, so the parts come in from the extreme side.
     const axis = new Vector3(...this.options.explodeAxis).normalize();
     const extent = this.localBox.getSize(new Vector3()).dot(abs(axis));
-    const partMs = BLADE_FIT_MS * scale;
-    this.bladeFit = {
+    // A single piece (e.g. the Inlet Cone) gets a longer travel so it is clearly seen, and comes in from the
+    // left; a row of blades is quicker per piece and comes in from the right.
+    const single = this.movers.length === 1;
+    const side = single ? -1 : 1;
+    const partMs = (single ? SINGLE_PART_FIT_MS : PART_FIT_MS) * scale;
+    this.partFit = {
       startedAt: start,
       distance: Math.max(extent, 1e-3) * 3.0, // Thrice the previous start distance (1.1 module lengths).
       partMs,
-      items: this.repeatedParts.map((node) => ({ node, home: node.position.clone(), axis: this.localAxis(node) })),
+      items: this.movers.map((node) => ({
+        node,
+        home: node.position.clone(),
+        axis: this.localAxis(node).multiplyScalar(side),
+      })),
     };
-    return this.repeatedParts.length * partMs;
+    return this.movers.length * partMs;
   }
 
   /**
-   * Moves the repeated parts one at a time from the explode-axis side onto their
+   * Moves the pieces one at a time from the explode-axis side onto their
    * home position. A part is hidden until its turn. Returns true while it runs.
    */
-  private stepBladeFit(now: number): boolean {
-    const fit = this.bladeFit;
+  private stepPartFit(now: number): boolean {
+    const fit = this.partFit;
     if (!fit) {
       return false;
     }
     const elapsed = now - fit.startedAt;
     if (elapsed >= fit.items.length * fit.partMs) {
-      this.cancelBladeFit(); // Every part is back at home and visible.
+      this.cancelPartFit(); // Every part is back at home and visible.
       return false;
     }
     fit.items.forEach(({ node, home, axis }, index) => {
@@ -560,16 +596,16 @@ export class ModelViewerEngine {
     return true;
   }
 
-  /** Puts the repeated parts back at their home position and makes them visible. */
-  private cancelBladeFit(): void {
-    if (!this.bladeFit) {
+  /** Puts the pieces back at their home position and makes them visible. */
+  private cancelPartFit(): void {
+    if (!this.partFit) {
       return;
     }
-    for (const { node, home } of this.bladeFit.items) {
+    for (const { node, home } of this.partFit.items) {
       node.position.copy(home);
       node.visible = true;
     }
-    this.bladeFit = null;
+    this.partFit = null;
   }
 
   /** One model unit along the explode axis, in the node's parent space (as in buildNodeInfo). */
@@ -665,8 +701,8 @@ export class ModelViewerEngine {
 
   private clearModel(): void {
     this.animation = null;
-    this.cancelBladeFit();
-    this.repeatedParts = [];
+    this.cancelPartFit();
+    this.movers = [];
     if (this.engineView) {
       this.modelRoot.remove(this.engineView.context);
       disposeObject(this.engineView.context);
@@ -821,8 +857,8 @@ export class ModelViewerEngine {
     // Every animation runs each frame (no short-circuit), so none of them stalls behind another.
     const single = this.stepAnimation(now);
     const engine = this.stepEngineAnimation(now);
-    const blades = this.stepBladeFit(now);
-    const animating = single || engine || blades;
+    const parts = this.stepPartFit(now);
+    const animating = single || engine || parts;
     // update() returns true while damping is still moving the camera.
     const moving = this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -841,30 +877,6 @@ export function normalizeName(name: string): string {
     .replace(/\.\d{3}$/, '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
-}
-
-/**
- * The largest set of two or more part nodes that share a name (such as the fan
- * blades, each a separate node with the same name), or none. The GLTF loader
- * sanitises names ("4.FAN BLADE" -> "4FAN_BLADE") and numbers repeats
- * ("4FAN_BLADE_1", "4FAN_BLADE_2", ...), so the number is dropped before grouping.
- */
-function repeatedPartNodes(model: Object3D): Object3D[] {
-  const groups = new Map<string, Object3D[]>();
-  model.traverse((child) => {
-    const key = normalizeName(child.name.replace(/_\d+$/, ''));
-    if (!key || child === model || child instanceof Mesh) {
-      return;
-    }
-    groups.set(key, [...(groups.get(key) ?? []), child]);
-  });
-  let largest: Object3D[] = [];
-  for (const group of groups.values()) {
-    if (group.length > largest.length) {
-      largest = group;
-    }
-  }
-  return largest.length >= 2 ? largest : [];
 }
 
 function abs(vector: Vector3): Vector3 {

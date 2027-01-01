@@ -6,6 +6,8 @@ export interface ScenePart {
   key: string;
   /** Mesh or group name in the model; matched case- and punctuation-insensitively. */
   nodeName: string;
+  /** The step's part name; used to find its pieces when the node name is not in the model. */
+  partName: string;
   /** Optional label pinned to the part (the step's annotation). */
   annotation: string | null;
 }
